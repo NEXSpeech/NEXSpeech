@@ -8,3 +8,5 @@ eval/results/
 build/
 dist/
 packaging/models/
+packaging/NEX.icns
+packaging/NEX.ico
