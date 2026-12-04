@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import __version__, keys, paths
+from . import __version__, keys, paths, permissions
 from .audio import list_devices, rescan, resolve_device
 from .db import DB
 from .engine import Engine
@@ -172,7 +172,13 @@ def status():
             "session": eng.info() if eng else {"state": "idle"},
             "settings": settings,
             "dry_run": keys.DRY_RUN,
+            "accessibility": permissions.accessibility_status(),
             "profile": settings.get("profile", "powerpoint")}
+
+
+@app.post("/api/permissions/accessibility/open", status_code=204)
+def open_accessibility():
+    permissions.open_accessibility_settings()
 
 
 # --- profile -----------------------------------------------------------------

@@ -648,9 +648,24 @@ def test_get_transcriber_offline_miss_returns_503(monkeypatch):
         raise ModelUnavailable("Model base perlu diunduh sekali dan butuh internet. Sambungkan ke internet lalu coba lagi.")
 
     monkeypatch.setattr(app.state, "transcriber_factory", factory)
-    monkeypatch.setattr(app.state, "transcriber", None)
+    app.state.transcriber = None  # not monkeypatch: its undo would delete the attribute
     with TestClient(app) as c:
         r = c.post("/api/model/load")
     assert r.status_code == 503
     assert r.json()["detail"].startswith("Model base perlu diunduh sekali")
     assert app.state.loading is False
+
+
+def test_status_reports_accessibility(monkeypatch):
+    monkeypatch.setattr("nex.permissions.accessibility_status", lambda: False)
+    with TestClient(app) as c:
+        s = c.get("/api/status").json()
+    assert s["accessibility"] is False
+
+
+def test_open_accessibility_settings_endpoint(monkeypatch):
+    calls = []
+    monkeypatch.setattr("nex.permissions.open_accessibility_settings", lambda: calls.append(1))
+    r = TestClient(app).post("/api/permissions/accessibility/open")
+    assert r.status_code == 204
+    assert calls == [1]
