@@ -23,8 +23,10 @@ class Transcriber:
     def __init__(self, model_size="small", language="id", device="cpu", compute_type="int8", prompt=PROMPT):
         from faster_whisper import WhisperModel  # heavy import, keep it out of tests that use a fake
 
+        from .models import resolve_model
+
         self.model_size, self.language, self.prompt = model_size, language, prompt
-        self.model = WhisperModel(model_size, device=device, compute_type=compute_type,
+        self.model = WhisperModel(resolve_model(model_size), device=device, compute_type=compute_type,
                                   cpu_threads=os.cpu_count() or 4)
         self(np.zeros(SR, dtype=np.float32))  # warm-up: first real call would otherwise be slow
 

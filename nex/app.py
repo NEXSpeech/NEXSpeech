@@ -126,6 +126,7 @@ async def ws_endpoint(ws: WebSocket):
 # --- model -------------------------------------------------------------------
 def _get_transcriber(settings, vocab=""):
     from .asr import PROMPT, Transcriber
+    from .models import ModelUnavailable
 
     with _model_lock:
         t = app.state.transcriber
@@ -134,6 +135,8 @@ def _get_transcriber(settings, vocab=""):
             try:
                 factory = app.state.transcriber_factory or Transcriber
                 t = app.state.transcriber = factory(model_size=settings["model"], language=settings["language"])
+            except ModelUnavailable as e:
+                raise HTTPException(503, str(e))
             finally:
                 app.state.loading = False
         t.prompt = PROMPT + (", " + vocab if vocab else "")

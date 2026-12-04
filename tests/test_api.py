@@ -639,3 +639,18 @@ def test_session_mic_open_error_is_explained(monkeypatch):
     err = next(e for e in seen if e["type"] == "error")
     assert err["message"] == ("Mikrofon tidak bisa dibuka (dicabut?). Tekan ↻ lalu pilih lagi. "
                               "(Error opening InputStream: Invalid device [PaErrorCode -9996])")
+
+
+def test_get_transcriber_offline_miss_returns_503(monkeypatch):
+    from nex.models import ModelUnavailable
+
+    def factory(**kw):
+        raise ModelUnavailable("Model base perlu diunduh sekali dan butuh internet. Sambungkan ke internet lalu coba lagi.")
+
+    monkeypatch.setattr(app.state, "transcriber_factory", factory)
+    monkeypatch.setattr(app.state, "transcriber", None)
+    with TestClient(app) as c:
+        r = c.post("/api/model/load")
+    assert r.status_code == 503
+    assert r.json()["detail"].startswith("Model base perlu diunduh sekali")
+    assert app.state.loading is False
