@@ -5,3 +5,6 @@ data/
 # recordings of real people and their results stay local (consent / privacy)
 eval/data/
 eval/results/
+build/
+dist/
+packaging/models/

@@ -1,0 +1,4 @@
+-r requirements.txt
+jiwer>=3.0
+pytest
+httpx

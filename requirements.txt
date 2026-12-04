@@ -4,7 +4,4 @@ sounddevice
 pynput
 fastapi
 uvicorn[standard]
-jiwer>=3.0
-# tests
-pytest
-httpx
+pywebview>=5

@@ -4,7 +4,6 @@ Binds to localhost only: this server can press keys on the machine, so it must n
 from the network.
 """
 import asyncio
-import os
 import threading
 from contextlib import asynccontextmanager
 from typing import Literal, Optional
@@ -13,7 +12,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import keys
+from . import __version__, keys, paths
 from .audio import list_devices, rescan, resolve_device
 from .db import DB
 from .engine import Engine
@@ -29,7 +28,7 @@ async def lifespan(app):
         app.state.engine.stop()
 
 
-app = FastAPI(title="NEX backend", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="NEX backend", version=__version__, lifespan=lifespan)
 app.state.db = DB()
 app.state.engine = None
 app.state.transcriber = None
@@ -407,6 +406,6 @@ def _404(what):
     raise HTTPException(404, f"{what} not found")
 
 
-_frontend = os.path.join(os.path.dirname(__file__), "..", "frontend")
-if os.path.isdir(_frontend):  # the web UI (Figma screens) goes here later
+_frontend = paths.frontend_dir()
+if _frontend.is_dir():
     app.mount("/", StaticFiles(directory=_frontend, html=True), name="frontend")
