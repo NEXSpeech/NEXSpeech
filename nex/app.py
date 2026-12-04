@@ -18,6 +18,8 @@ from .db import DB
 from .engine import Engine
 from .miccheck import MicCheck
 from .profiles import get_profile as _get_profile_def
+from .security import LocalGuard
+
 
 @asynccontextmanager
 async def lifespan(app):
@@ -29,6 +31,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="NEX backend", version=__version__, lifespan=lifespan)
+app.add_middleware(LocalGuard)
 app.state.db = DB()
 app.state.engine = None
 app.state.transcriber = None
