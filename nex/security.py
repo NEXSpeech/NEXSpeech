@@ -4,7 +4,7 @@ from http.cookies import SimpleCookie
 from typing import Optional
 from urllib.parse import parse_qs
 
-ALLOWED_HOSTS = {"127.0.0.1", "localhost", "testserver"}
+ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 COOKIE = "nex"
 # None means dev mode (no token). desktop.py sets it before serving.
 TOKEN: Optional[str] = None

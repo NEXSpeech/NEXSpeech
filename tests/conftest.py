@@ -17,3 +17,11 @@ def fake_sd(monkeypatch):
     fake = FakeSD()
     monkeypatch.setattr("nex.audio._sd", lambda: fake)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def allow_testserver_host(monkeypatch):
+    """TestClient sends Host: testserver. Production must not allow it, so only tests do."""
+    from nex import security
+
+    monkeypatch.setattr(security, "ALLOWED_HOSTS", security.ALLOWED_HOSTS | {"testserver"})

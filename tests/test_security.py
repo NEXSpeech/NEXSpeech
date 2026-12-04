@@ -73,3 +73,12 @@ def test_token_mode_ws_without_cookie_closed(c, monkeypatch):
 def test_wrong_token_forbidden(c, monkeypatch):
     monkeypatch.setattr(security, "TOKEN", "s3cret")
     assert c.get("/?t=nope").status_code == 403
+
+
+def test_production_default_hosts_exclude_testserver():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_fresh_security", security.__file__)
+    fresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fresh)
+    assert fresh.ALLOWED_HOSTS == {"127.0.0.1", "localhost"}
