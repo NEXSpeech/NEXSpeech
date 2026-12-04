@@ -32,7 +32,7 @@ def test_cache_miss_downloads():
             raise FileNotFoundError
         return "/dl/base"
 
-    assert models.resolve_model("base", download=fake) == "/dl/base"
+    assert models.resolve_model("base", download=fake, probe=lambda s: None) == "/dl/base"
     assert calls == [True, False]
 
 
@@ -41,4 +41,20 @@ def test_offline_miss_raises_clear_error():
         raise OSError("network down")
 
     with pytest.raises(models.ModelUnavailable, match="Model small perlu diunduh sekali"):
-        models.resolve_model("small", download=fake)
+        models.resolve_model("small", download=fake, probe=lambda s: None)
+
+
+def test_failing_probe_skips_online_download():
+    calls = []
+
+    def fake(size, local_files_only, cache_dir):
+        calls.append(local_files_only)
+        raise FileNotFoundError
+
+    def dead(size):
+        raise TimeoutError("hub unreachable")
+
+    with pytest.raises(models.ModelUnavailable, match="Model small perlu diunduh sekali") as ei:
+        models.resolve_model("small", download=fake, probe=dead)
+    assert calls == [True]
+    assert isinstance(ei.value.__cause__, TimeoutError)
