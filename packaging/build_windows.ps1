@@ -109,7 +109,8 @@ Write-Host "$sizeMB MB <= $LimitMB MB: ok"
 
 # 9. The installer.
 Step '9/9 Installer (Inno Setup)'
-$iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+$cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+$iscc = if ($cmd) { $cmd.Source } else { $null }
 if (-not $iscc) {
     $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
               "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1

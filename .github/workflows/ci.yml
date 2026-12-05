@@ -45,6 +45,7 @@ jobs:
         run: |
           choco install innosetup -y
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Add-Content -Path $env:GITHUB_PATH -Value "${env:ProgramFiles(x86)}\Inno Setup 6"
       - name: Build installer
         shell: pwsh
         run: |
