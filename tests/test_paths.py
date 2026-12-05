@@ -30,3 +30,12 @@ def test_frozen_bundled_model_needs_tokenizer(monkeypatch, tmp_path):
     (d / "tokenizer.json").write_text("x")
     assert paths.bundled_model_dir("tiny") == d
     assert paths.frontend_dir() == tmp_path / "frontend"
+
+
+def test_app_data_override_moves_everything(monkeypatch, tmp_path):
+    monkeypatch.setattr(paths, "_app_data_override", None)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    paths.use_app_data_dir(tmp_path / "smoke")
+    assert paths.app_data_dir() == tmp_path / "smoke" and paths.app_data_dir().is_dir()
+    assert paths.log_dir() == tmp_path / "smoke/logs"
+    assert paths.models_dir() == tmp_path / "smoke/models"

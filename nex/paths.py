@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Optional
 
 _MODEL_FILES = ("model.bin", "config.json", "vocabulary.txt", "tokenizer.json")
+_app_data_override: Optional[Path] = None
 
 
 def is_frozen() -> bool:
@@ -21,8 +22,16 @@ def frontend_dir() -> Path:
     return resource_dir() / "frontend"
 
 
+def use_app_data_dir(d: Path) -> None:
+    """Put everything under app data (lock, DB, logs, downloaded models) in d instead. For --smoke."""
+    global _app_data_override
+    _app_data_override = Path(d)
+
+
 def app_data_dir() -> Path:
-    if sys.platform == "darwin":
+    if _app_data_override is not None:
+        d = _app_data_override
+    elif sys.platform == "darwin":
         d = Path.home() / "Library" / "Application Support" / "NEX"
     elif sys.platform == "win32":
         d = Path(os.environ["APPDATA"]) / "NEX"
