@@ -61,7 +61,8 @@ else
     echo "found \"$CERT\""
 fi
 
-# 2. A clean build venv with runtime dependencies only, from the same base Python as the dev venv.
+# 2. A clean build venv with runtime dependencies only, from the same base Python as the dev venv, pinned by
+#    packaging/constraints.txt.
 step "2/11 Clean build venv (build/venv)"
 [[ -x .venv/bin/python ]] || die "no dev venv at .venv. Create it: python3.10 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt"
 BASE_PY="$(.venv/bin/python -c 'import sys; print(sys.base_prefix)')/bin/python3"
@@ -70,7 +71,7 @@ echo "base interpreter: $BASE_PY ($("$BASE_PY" --version))"
 rm -rf build/venv
 "$BASE_PY" -m venv build/venv
 PY="$ROOT/build/venv/bin/python"
-"$PY" -m pip install --quiet --disable-pip-version-check -r requirements.txt pyinstaller
+"$PY" -m pip install --quiet --disable-pip-version-check -c packaging/constraints.txt -r requirements.txt pyinstaller
 "$PY" -m PyInstaller --version | sed 's/^/pyinstaller /'
 
 # 3. Tests, in the dev venv (it has requirements-dev.txt).

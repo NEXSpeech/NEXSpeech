@@ -1,0 +1,74 @@
+# Pinned versions for release builds: build_mac.sh and build_windows.ps1 install with -c packaging/constraints.txt.
+# These are the versions of the last tested Mac build (build/venv). A constraint only pins a package that something
+# else asks for, so the darwin-only lines are harmless on Windows; the markers just say where they apply.
+# Windows-only packages (pythonnet, clr_loader, pefile, pywin32-ctypes, colorama, pyreadline3, ...) are not pinned
+# here: they were not in the tested build.
+#
+# Regenerate after a successful Mac build (NEX_ADHOC=1 bash packaging/build_mac.sh is enough):
+#   build/venv/bin/python -m pip freeze --exclude-editable
+# then drop any local/editable entries (-e, "@ file://"), keep this header, and re-add the markers:
+#   pyobjc-* and macholib: ; sys_platform == "darwin"        uvloop: ; sys_platform != "win32"
+# Upgrading a package = change it in this file, rebuild, rerun the smoke test.
+altgraph==0.17.5
+annotated-doc==0.0.6
+annotated-types==0.8.0
+anyio==4.16.0
+av==17.1.0
+bottle==0.13.5
+cffi==2.1.1
+click==8.5.1
+coloredlogs==15.0.1
+ctranslate2==4.9.1
+exceptiongroup==1.3.2
+fastapi==0.162.5
+faster-whisper==1.2.1
+filelock==4.1.0
+flatbuffers==25.12.19
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.14.0
+httptools==0.9.0
+httpx2==2.14.0
+huggingface_hub==2.5.0
+humanfriendly==10.0
+idna==3.21
+macholib==1.16.4 ; sys_platform == "darwin"
+mpmath==1.3.0
+numpy==2.2.6
+onnxruntime==1.23.2
+opentelemetry-api==1.45.3
+packaging==26.4
+protobuf==7.36.2
+proxy-tools==0.1.0
+pycparser==3.11
+pydantic==2.14.4
+pydantic_core==2.50.5
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+pynput==1.8.2
+pyobjc-core==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-ApplicationServices==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-Cocoa==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-CoreText==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-Quartz==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-Security==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-UniformTypeIdentifiers==12.2.2 ; sys_platform == "darwin"
+pyobjc-framework-WebKit==12.2.2 ; sys_platform == "darwin"
+python-dotenv==1.2.4
+pywebview==6.2.1
+PyYAML==6.0.4
+six==1.17.0
+sounddevice==0.5.6
+starlette==1.7.0
+sympy==1.14.0
+tokenizers==0.23.3
+tomli==2.5.0
+tqdm==4.70.1
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.54.0
+uvloop==0.23.0 ; sys_platform != "win32"
+watchfiles==1.3.0
+websockets==16.1.1

@@ -68,7 +68,8 @@ begin
 end;
 
 { Installs Microsoft's Evergreen Bootstrapper when WebView2 is missing. A failure here never fails the install:
-  NEX shows its own error at start-up if the window cannot open. }
+  without WebView2, NEX shows a Windows message box at start-up ("NEX gagal memulai...", with the log path) instead
+  of its window (nex/desktop.py treats a missing WebView2 runtime as a start-up failure). }
 procedure InstallWebView2;
 var
   Setup: String;

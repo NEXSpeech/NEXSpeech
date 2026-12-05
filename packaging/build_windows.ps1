@@ -43,14 +43,15 @@ Invoke-Checked 'python -m venv' { python -m venv build\venv }
 $Py = Join-Path $Root 'build\venv\Scripts\python.exe'
 $env:PYINSTALLER_COMPILE_BOOTLOADER = '1'
 Invoke-Checked 'pip install pyinstaller (from source)' {
-    & $Py -m pip install --disable-pip-version-check --no-binary pyinstaller pyinstaller
+    & $Py -m pip install --disable-pip-version-check -c packaging\constraints.txt --no-binary pyinstaller pyinstaller
 }
 Invoke-Checked 'pyinstaller --version' { & $Py -m PyInstaller --version }
 
-# 2. Runtime dependencies only.
+# 2. Runtime dependencies only, pinned by packaging\constraints.txt (the versions of the tested Mac build; the
+#    Windows-only ones, pythonnet and its dependencies, are not pinned there).
 Step '2/9 Runtime dependencies'
 Invoke-Checked 'pip install -r requirements.txt' {
-    & $Py -m pip install --disable-pip-version-check -r requirements.txt
+    & $Py -m pip install --disable-pip-version-check -c packaging\constraints.txt -r requirements.txt
 }
 
 # 3. The bundled model.
@@ -81,21 +82,26 @@ if (Test-Path 'dist\NEX') { Remove-Item -Recurse -Force 'dist\NEX' }
 Invoke-Checked 'PyInstaller' { & $Py -m PyInstaller packaging\nex.spec --noconfirm --clean }
 if (-not (Test-Path $Exe)) { Die "PyInstaller did not produce $Exe" }
 
-# 6. The WebView2 / pythonnet pieces must be inside the bundle, or the window cannot open on a clean PC.
+# 6. The WebView2 / pythonnet pieces must be inside the bundle, or the window cannot open on a clean PC. All of them.
 Step '6/9 Bundled native libraries'
-$runtime = @(Get-ChildItem -Path $Dist -Recurse -Filter 'Python.Runtime.dll' -ErrorAction SilentlyContinue)
-if ($runtime.Count -eq 0) { Die "Python.Runtime.dll is missing under $Dist" }
-$webview2 = @(Get-ChildItem -Path $Dist -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -in @('WebView2Loader.dll', 'Microsoft.Web.WebView2.Core.dll') })
-if ($webview2.Count -eq 0) { Die "WebView2Loader.dll / Microsoft.Web.WebView2.Core.dll is missing under $Dist" }
-Write-Host "found $($runtime[0].Name) and $(@($webview2 | ForEach-Object Name | Sort-Object -Unique) -join ', ')"
+$required = @('Python.Runtime.dll', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
+              'WebView2Loader.dll')
+$bundled = @(Get-ChildItem -Path $Dist -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object Name)
+$missing = @($required | Where-Object { $_ -notin $bundled })
+if ($missing.Count -gt 0) { Die "missing under ${Dist}: $($missing -join ', ')" }
+Write-Host "found $($required -join ', ')"
 
 # 7. Smoke test. NEX.exe is a windowed program: Start-Process -Wait is what makes PowerShell wait for it.
+#    --smoke uses a fresh %TEMP%\nex-smoke-* folder (never %APPDATA%\NEX), deleted on success and kept on failure.
 Step '7/9 Smoke test'
 $p = Start-Process -FilePath $Exe -ArgumentList '--smoke' -Wait -PassThru -NoNewWindow
 if ($p.ExitCode -ne 0) {
-    $log = Join-Path $env:APPDATA 'NEX\logs\nex.log'
-    if (Test-Path $log) { Write-Host "--- $log (last 40 lines) ---"; Get-Content $log -Tail 40 }
+    $smokeDir = Get-ChildItem -Path $env:TEMP -Directory -Filter 'nex-smoke-*' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($smokeDir) {
+        $log = Join-Path $smokeDir.FullName 'logs\nex.log'
+        if (Test-Path $log) { Write-Host "--- $log (last 40 lines) ---"; Get-Content $log -Tail 40 }
+    }
     Die "NEX.exe --smoke failed (exit code $($p.ExitCode))"
 }
 Write-Host 'smoke: ok'
