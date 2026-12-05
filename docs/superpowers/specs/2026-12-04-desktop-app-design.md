@@ -277,3 +277,15 @@ A new top section, "Download and open NEX", followed by the existing developer s
 - Exact PyInstaller hidden imports and excludes beyond those listed, found by building and running the smoke test.
 - Window default size; icon conversion; installer wording and DMG background.
 - Exact wording of the Accessibility banner, in Indonesian, matching the existing UI's tone.
+
+## Implementation notes (deviations)
+
+Rulings made during implementation that differ from, or make precise, the design above:
+
+1. **Host allow-list.** In production the Host/Origin guard allows exactly `{127.0.0.1, localhost}`. `testserver`
+   (the Host header of Starlette's `TestClient`) is added only by the test suite (`tests/conftest.py`), never in
+   `nex/security.py`.
+2. **Minimum macOS.** `LSMinimumSystemVersion` is the `minos` of the bundled binaries (the launcher and the bundled
+   Python library), currently **11.0**; the build fails if `Info.plist` doesn't match. Only macOS 26 has been tested.
+3. **Accessibility prompt.** macOS's own Accessibility prompt is requested only in the frozen (packaged) app, once
+   (marker file in app data); running from source never triggers it.

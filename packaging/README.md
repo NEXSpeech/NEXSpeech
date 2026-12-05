@@ -11,6 +11,14 @@ the tests (in the dev venv `.venv`), the model download (`packaging/fetch_model.
 (`packaging/nex.spec`), signing and signature checks, the smoke test (`NEX.app/Contents/MacOS/NEX --smoke`), the size
 limit (170 MB for `NEX.app`), the dmg, and finally a check of the dmg (mounted read-only, smoke-tested from inside it).
 
+The smoke test runs the bundled app headless: the token cookie, the UI page, the Host guard, an import of pywebview's
+native window backend (no window opens), and an offline load of the bundled model. It uses a fresh temporary app data
+folder (lock, database, logs), so it works while NEX is open and never touches your own NEX data. The folder is
+deleted when the smoke test passes and kept (path printed) when it fails.
+
+Dependency versions for release builds are pinned in `packaging/constraints.txt` (both build scripts install with
+`-c packaging/constraints.txt`). Its header says how to regenerate it.
+
 Needs: macOS, the dev venv `.venv` with `requirements-dev.txt` installed, and the internet (pip and the one-time model
 download from Hugging Face). `build/`, `dist/`, `packaging/models/` and the generated `packaging/NEX.icns` are
 gitignored.
@@ -28,9 +36,23 @@ Create it once, on the Mac that makes releases:
 1. Open **Keychain Access**.
 2. Menu **Keychain Access → Certificate Assistant → Create a Certificate…**
 3. Name: `NEX Self-Signed` (exactly). Identity Type: **Self-Signed Root**. Certificate Type: **Code Signing**.
-4. Click **Create**, then **Done**. It lands in the `login` keychain.
+4. Tick **Let me override defaults** and click **Continue**. Set **Validity Period (days)** to a long time, e.g.
+   `3650` (10 years) or more. The default is only 365 days, and an expired certificate has to be replaced by a new
+   one: a new certificate is a new identity to macOS, so every tester would have to allow Microphone and
+   Accessibility again. Keep clicking **Continue** through the remaining pages with their defaults (the Code Signing
+   extensions are already set by the Certificate Type).
+5. Click **Create**, then **Done**. It lands in the `login` keychain.
 
-Check: `security find-certificate -c "NEX Self-Signed"` prints the certificate.
+Check:
+
+- `security find-certificate -c "NEX Self-Signed"` prints the certificate.
+- `security find-identity -p codesigning` lists `NEX Self-Signed` under "Matching identities" (certificate plus
+  private key). Don't add `-v`: it shows only identities macOS trusts, and a self-signed certificate isn't trusted,
+  so it would be missing from that list even when it works for signing.
+
+The first time `codesign` uses the key (the first release build), macOS asks for your login keychain password so
+`codesign` can use the private key "NEX Self-Signed". Enter it and click **Always Allow**, or the prompt comes back on
+every build (and a build left unattended waits at it).
 
 ### Back it up
 

@@ -23,14 +23,15 @@ NEX is also a desktop app: no Python or terminal needed. Pick your system below.
 2. Open the dmg and drag **NEX** into **Applications** *before* opening it.
 3. First open: the app is signed with a self-signed certificate, not by Apple, so macOS blocks it. Try to open it once, then go to System Settings → Privacy & Security and click **Open Anyway**. (Control-click → Open no longer works on macOS 15 and newer.)
 4. Allow the **Microphone** prompt.
-5. NEX shows a banner "NEX belum bisa menekan tombol slide…". Click **Buka Pengaturan**, allow NEX under **Accessibility**, then quit and reopen NEX.
-6. If macOS says the app is damaged, run this once in Terminal, then open it again:
+5. On the first launch macOS also shows its own Accessibility dialog ("NEX" would like to control this computer using accessibility features), before the banner in NEX's window. Click **Open System Settings** there and allow NEX, or **Deny** and use the banner in step 6.
+6. NEX shows a banner "NEX belum bisa menekan tombol slide…". Click **Buka Pengaturan**, allow NEX under **Accessibility**, then quit and reopen NEX.
+7. If macOS says the app is damaged, run this once in Terminal, then open it again:
    ```bash
    xattr -dr com.apple.quarantine /Applications/NEX.app
    ```
 
 ### Windows
-1. Download `NEX-<version>-windows-setup.exe` from this repo's **GitHub Releases** page and run it. It installs for your user only (no admin prompt) and adds a Start menu entry (a desktop shortcut is optional). WebView2 is installed automatically if it is missing.
+1. Download `NEX-<version>-windows-setup.exe` from this repo's **GitHub Releases** page and run it. This repository is private, so only people with access to it can download from Releases: testers need access to the repo, or someone with access shares the installer with them another way. It installs for your user only (no admin prompt) and adds a Start menu entry (a desktop shortcut is optional). WebView2 is installed automatically if it is missing.
 2. SmartScreen may warn that the app is unrecognised: click **More info**, then **Run anyway**.
 3. Make sure **Let desktop apps access your microphone** is on (Windows Settings → Privacy & security → Microphone).
 4. **Don't run PowerPoint as administrator.** Windows silently drops NEX's key presses into admin windows.
@@ -235,7 +236,7 @@ On this CPU only `tiny` stays real-time, so it is the default (change it in Peng
 
 ## Tests
 ```bash
-python -m pytest tests     # 366 tests: parser, undo, wake word + explanation phrases, segmenter + 8 s cut, API, live page, full voice session with a fake mic
+python -m pytest tests     # all should pass: parser, undo, wake word + explanation phrases, segmenter + 8 s cut, API, live page, full voice session with a fake mic, desktop app helpers
 ```
 See `REPORT.md` for requirements, progress, and what the team still has to do.
 
