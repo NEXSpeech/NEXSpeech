@@ -15,6 +15,32 @@ Mic ─► sounddevice (16 kHz, 0.25 s blocks) ─► StreamingRecognizer ─►
                                    pynput: → / ← / "N⏎"                       SQLite (text only)
 ```
 
+## Download and open NEX
+NEX is also a desktop app: no Python or terminal needed. Pick your system below.
+
+### Mac (Apple Silicon only)
+1. Get `NEX-<version>-mac.dmg` from the teammate who built it. It is shared directly, not on GitHub Releases. It runs on Apple Silicon (M1 or newer), not on Intel Macs. It declares macOS 11 or newer, but has only been tested on macOS 26.
+2. Open the dmg and drag **NEX** into **Applications** *before* opening it.
+3. First open: the app is signed with a self-signed certificate, not by Apple, so macOS blocks it. Try to open it once, then go to System Settings → Privacy & Security and click **Open Anyway**. (Control-click → Open no longer works on macOS 15 and newer.)
+4. Allow the **Microphone** prompt.
+5. NEX shows a banner "NEX belum bisa menekan tombol slide…". Click **Buka Pengaturan**, allow NEX under **Accessibility**, then quit and reopen NEX.
+6. If macOS says the app is damaged, run this once in Terminal, then open it again:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/NEX.app
+   ```
+
+### Windows
+1. Download `NEX-<version>-windows-setup.exe` from this repo's **GitHub Releases** page and run it. It installs for your user only (no admin prompt) and adds a Start menu entry (a desktop shortcut is optional). WebView2 is installed automatically if it is missing.
+2. SmartScreen may warn that the app is unrecognised: click **More info**, then **Run anyway**.
+3. Make sure **Let desktop apps access your microphone** is on (Windows Settings → Privacy & security → Microphone).
+4. **Don't run PowerPoint as administrator.** Windows silently drops NEX's key presses into admin windows.
+5. To uninstall, use Settings → Apps. It asks whether to delete NEX data (scripts, history, settings); the default is No.
+
+### Good to know
+- NEX works offline from the first launch with the built-in `tiny` model. Other model sizes need internet once to download.
+- Your data lives in `~/Library/Application Support/NEX/` (Mac) or `%APPDATA%\NEX\` (Windows).
+- After installing a newer version on Mac, if NEX can't press keys, remove NEX from Accessibility and add it again.
+
 ## Test it yourself: step by step
 It takes about 15 minutes. You test in 3 stages: in the terminal first, then on the web page, then with real slides.
 
@@ -52,7 +78,7 @@ pip install -r requirements-dev.txt
 ```bash
 python -m pytest tests
 ```
-You should see `96 passed`. If not, stop here and send the error to the team.
+All tests should pass. If not, stop here and send the error to the team.
 
 ### Step 4: Find your microphone
 ```bash
