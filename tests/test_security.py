@@ -82,3 +82,10 @@ def test_production_default_hosts_exclude_testserver():
     fresh = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fresh)
     assert fresh.ALLOWED_HOSTS == {"127.0.0.1", "localhost"}
+
+
+def test_empty_token_fails_closed(c, monkeypatch):
+    monkeypatch.setattr(security, "TOKEN", "")
+    assert c.get("/api/status").status_code == 403
+    assert c.get("/?t=", follow_redirects=False).status_code == 403
+    assert c.get("/api/status", headers={"cookie": "nex="}).status_code == 403

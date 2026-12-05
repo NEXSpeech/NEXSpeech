@@ -10,6 +10,24 @@ class ModelUnavailable(RuntimeError):
     """The model is not on disk and could not be downloaded."""
 
 
+_STANDARD_SIZES = {"tiny", "tiny.en", "base", "base.en", "small", "small.en", "medium", "medium.en",
+                   "large-v1", "large-v2", "large-v3"}
+
+
+def _hub_repo(size: str) -> str:
+    """The Hub repo faster-whisper downloads size from. Its table is private (utils._MODELS), so a faster-whisper
+    upgrade may drop it: then the standard sizes still map to Systran's repos."""
+    try:
+        from faster_whisper.utils import _MODELS
+    except ImportError:
+        _MODELS = {}
+    if size in _MODELS:
+        return _MODELS[size]
+    if size in _STANDARD_SIZES:
+        return f"Systran/faster-whisper-{size}"
+    return size  # already a repo id
+
+
 def _probe_hub(size: str, timeout: float = 5.0) -> None:
     """Fail fast when the Hub is unreachable; raises on any error.
 
@@ -17,14 +35,13 @@ def _probe_hub(size: str, timeout: float = 5.0) -> None:
     so the call also runs in a daemon thread with a hard deadline."""
     import threading
 
-    from faster_whisper.utils import _MODELS
     from huggingface_hub import HfApi
 
     result = {}
 
     def run():
         try:
-            HfApi().model_info(_MODELS.get(size, size), timeout=timeout)
+            HfApi().model_info(_hub_repo(size), timeout=timeout)
         except Exception as e:
             result["error"] = e
 

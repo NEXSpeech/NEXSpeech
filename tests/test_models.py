@@ -58,3 +58,24 @@ def test_failing_probe_skips_online_download():
         models.resolve_model("small", download=fake, probe=dead)
     assert calls == [True]
     assert isinstance(ei.value.__cause__, TimeoutError)
+
+
+def test_hub_repo_uses_faster_whisper_table():
+    assert models._hub_repo("tiny") == "Systran/faster-whisper-tiny"
+
+
+def test_hub_repo_falls_back_without_private_table(monkeypatch):
+    # a faster-whisper upgrade that drops utils._MODELS must not turn every download into "needs internet"
+    import faster_whisper.utils
+
+    monkeypatch.delattr(faster_whisper.utils, "_MODELS")
+    for size in ("tiny", "base", "small", "medium", "large-v3", "small.en"):
+        assert models._hub_repo(size) == f"Systran/faster-whisper-{size}"
+    assert models._hub_repo("org/custom-model") == "org/custom-model"
+
+
+def test_hub_repo_falls_back_when_size_missing_from_table(monkeypatch):
+    import faster_whisper.utils
+
+    monkeypatch.setattr(faster_whisper.utils, "_MODELS", {})
+    assert models._hub_repo("base") == "Systran/faster-whisper-base"

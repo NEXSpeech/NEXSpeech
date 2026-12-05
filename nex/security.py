@@ -35,7 +35,9 @@ class LocalGuard:
             return await self._reject(scope, send)
 
         token = TOKEN
-        if token:
+        if token is not None:  # only None is dev mode
+            if not token:  # an empty token would match an empty cookie: fail closed
+                return await self._reject(scope, send)
             if scope["type"] == "http":
                 query = parse_qs(scope.get("query_string", b"").decode("latin-1"))
                 given = query.get("t", [None])[0]
