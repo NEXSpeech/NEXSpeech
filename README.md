@@ -142,7 +142,7 @@ The model has two stages: **ASR → rule-based intent classifier.** Each *finish
 |---|---|
 | next, lanjut, lanjutkan, next slide, slide berikutnya, slide selanjutnya, oke lanjut | `next` (→) |
 | back, balik, previous, previous slide, slide sebelumnya, kembali ke slide sebelumnya | `prev` (←) |
-| slide 2, slide dua, slide ke-5, slide dua belas, go to slide seven, balik ke slide 3 | `goto N` (types N, then Enter) |
+| slide 2, slide dua, slide ke-5, slide kedua, slide ketiga, slide nomor tiga, slide dua belas, slide three, go to slide seven, third slide, balik ke slide 3 | `goto N` (types N, then Enter) |
 | slide pertama, first slide, kembali ke slide pertama | `goto 1` |
 | slide terakhir, last slide | go to the last slide (needs "Jumlah slide" filled in) |
 | batal, batalkan, undo, salah slide, slide salah | `undo`: back to the slide before NEX's last move (also the **Batalkan** button) |
@@ -157,6 +157,7 @@ Built for real talks, where command words also appear inside explanations:
 Other rules:
 - Commands fire only on **final** text, never on partial text, so one "next" can't fire twice.
 - **Fuzzy matching** (`difflib`, cutoff 0.8) absorbs small ASR slips: lanjud → lanjut, bali → balik, slaid → slide.
+- **Slide count stays in sync.** NEX follows the presenter's own →/←/PageDown/PageUp/Home/End and number+Enter (keyboard or clicker) and ignores the keys it pressed itself. After a mouse click, or when starting mid-deck, type the slide that is showing in the **Slide** box at the bottom of the page.
 - "slide N" takes priority over next/back. A 1 s cooldown follows each voice action, and jumps past the last slide are rejected.
 - **Undo** walks back through the last 20 slide moves (voice and button), so saying "batal" twice undoes two moves. Shortcuts (layar hitam…) are not undone. Bare "salah" is speech ("salah satu"), so only "salah slide" / "slide salah" count, and "batal" inside a sentence ("acaranya batal karena hujan") does nothing.
 - The trade-off is a **brief pause before and after a command**. `tests/test_commands.py` lists 20 explanation phrases that must never move a slide.
@@ -209,7 +210,7 @@ On this CPU only `tiny` stays real-time, so it is the default (change it in Peng
 
 ## Tests
 ```bash
-python -m pytest tests     # 366 tests: parser, undo, wake word + explanation phrases, segmenter + 8 s cut, API, live page, full voice session with a fake mic
+python -m pytest tests     # 501 tests: parser, undo, wake word + explanation phrases, segmenter + 8 s cut, API, live page, full voice session with a fake mic
 ```
 See `REPORT.md` for requirements, progress, and what the team still has to do.
 

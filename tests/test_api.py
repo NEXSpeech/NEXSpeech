@@ -639,3 +639,58 @@ def test_session_mic_open_error_is_explained(monkeypatch):
     err = next(e for e in seen if e["type"] == "error")
     assert err["message"] == ("Mikrofon tidak bisa dibuka (dicabut?). Tekan ↻ lalu pilih lagi. "
                               "(Error opening InputStream: Invalid device [PaErrorCode -9996])")
+
+
+def test_presenter_keys_keep_slide_count_in_sync():
+    """Arrow/clicker keys the presenter presses move NEX's count without NEX pressing anything."""
+    with TestClient(app) as c:
+        eng = manual_session(c)
+        try:
+            eng.on_key(("next", None))
+            eng.on_key(("next", None))
+            assert eng.slide == 3
+            eng.on_key(("goto", 7))
+            eng.on_key(("prev", None))
+            assert eng.slide == 6
+            assert eng.on_key(("goto", 11)) is None and eng.slide == 6  # past the 10-slide deck
+            eng.on_key(("last", None))
+            assert eng.slide == 10
+            eng.on_key(("first", None))
+            assert eng.on_key(("prev", None)) is None and eng.slide == 1  # ← on slide 1: app doesn't move
+            # voice "back" now works from where the presenter really is
+            eng.on_key(("goto", 4))
+            assert eng.act(("prev", None), "voice")["slide"] == 3
+            # keyboard moves are undoable like voice moves
+            assert eng.act(("undo", None), "manual")["slide"] == 4
+            assert eng.act(("undo", None), "manual")["slide"] == 1
+        finally:
+            c.post("/api/session/stop")
+
+
+def test_last_key_without_slide_count_is_ignored():
+    with TestClient(app) as c:
+        eng = manual_session(c, slides_total=None)
+        try:
+            eng.on_key(("goto", 5))
+            assert eng.on_key(("last", None)) is None and eng.slide == 5
+        finally:
+            c.post("/api/session/stop")
+
+
+def test_set_current_slide_from_page():
+    """The page's Slide box corrects the count (mouse clicks, starting mid-deck); not undoable."""
+    with TestClient(app) as c:
+        eng = manual_session(c)
+        try:
+            r = c.post("/api/session/slide", json={"slide": 6})
+            assert r.status_code == 200 and r.json()["source"] == "manual" and eng.slide == 6
+            assert eng.act(("prev", None), "voice")["slide"] == 5
+            assert eng.act(("undo", None), "manual")["slide"] == 6
+            assert eng.act(("undo", None), "manual")["type"] == "rejected"  # the correction itself isn't a move
+            assert c.post("/api/session/slide", json={"slide": 11}).status_code == 422
+            assert c.post("/api/session/slide", json={"slide": 0}).status_code == 422
+            events = c.get(f"/api/sessions/{eng.session_id}").json()["events"]
+            assert any(e["type"] == "sync" and e["slide"] == 6 for e in events)
+        finally:
+            c.post("/api/session/stop")
+        assert c.post("/api/session/slide", json={"slide": 2}).status_code == 409  # no session

@@ -14,7 +14,8 @@ UNDO_MAX = 20  # how many slide moves "batal" can walk back
 
 
 class Engine:
-    def __init__(self, transcriber, db, emit, settings, session_id, slides_total=None, mic_factory=None):
+    def __init__(self, transcriber, db, emit, settings, session_id, slides_total=None, mic_factory=None,
+                 key_watcher=keys.watch):
         self.db, self.emit, self.session_id = db, emit, session_id
         self.profile = settings.get("profile", DEFAULT_PROFILE)
         self.disabled_shortcuts = set(settings.get("disabled_shortcuts", []))
@@ -25,6 +26,7 @@ class Engine:
         self.history = []  # slide before each move, for undo ("batal")
         self.rec = StreamingRecognizer(transcriber, chunk_s=settings["chunk_s"], silence_s=settings["silence_s"])
         self.mic_factory = mic_factory
+        self.key_watcher = key_watcher  # follows the presenter's own arrow/clicker keys
         self.device = settings.get("device")
         self.mic_name = settings.get("mic_name")
         self.wake_word = bool(settings.get("wake_word", False))  # commands must start with "NEX"
@@ -38,12 +40,14 @@ class Engine:
         self.thread.start()
 
     def _run(self):
+        watcher = None
         try:
             if self.mic_factory is None:
                 from .audio import Mic
 
                 self.mic_factory = Mic
             with self.mic_factory(self.device) as mic:
+                watcher = self.key_watcher(self.on_key) if self.key_watcher else None
                 self._set_state("calibrating")
                 n = 0
                 while not self._stop.is_set():
@@ -65,6 +69,8 @@ class Engine:
             # still "starting" = the mic never opened: most likely unplugged since the last scan
             self.emit({"type": "error", "message": open_error(e) if self.state == "starting" else str(e)})
         finally:
+            if watcher:
+                watcher.stop()
             self._set_state("stopped")
             self.db.end_session(self.session_id)
 
@@ -136,6 +142,29 @@ class Engine:
             latency = (time.perf_counter() - speech_end_t) if speech_end_t else None
             ev = {"type": "command", "action": kind, "slide": target, "slides_total": self.slides_total,
                   "text": text, "source": source, "latency": latency}
+            self.emit(ev)
+            self.db.log_event(self.session_id, ev)
+            return ev
+
+    def on_key(self, move):
+        """The presenter moved the slide with their own keyboard or clicker: follow it, press nothing."""
+        kind, n = move
+        if kind == "last" and not self.slides_total:
+            return None  # where "End" lands is unknown without the slide count
+        target = {"next": self.slide + 1, "prev": self.slide - 1, "first": 1,
+                  "last": self.slides_total, "goto": n}[kind]
+        return self.sync(target, "keyboard")
+
+    def sync(self, slide, source, undoable=True):
+        """Set NEX's slide count without pressing a key. "keyboard" = the presenter moved the slide
+        (undoable, like a voice move); "manual" = the presenter corrected the count in the page."""
+        with self._lock:
+            if slide < 1 or (self.slides_total and slide > self.slides_total):
+                return None  # e.g. ← on slide 1: the presentation app doesn't move either
+            if undoable and slide != self.slide:
+                self.history = (self.history + [self.slide])[-UNDO_MAX:]
+            self.slide = slide
+            ev = {"type": "sync", "slide": slide, "slides_total": self.slides_total, "source": source}
             self.emit(ev)
             self.db.log_event(self.session_id, ev)
             return ev

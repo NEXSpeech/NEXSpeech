@@ -30,11 +30,20 @@ UNDO_PHRASES = {("salah", "slide"), ("slide", "salah")}       # bare "salah" is 
 NUM = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
        "delapan": 8, "sembilan": 9, "sepuluh": 10, "sebelas": 11,
        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
-       "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+       "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+       "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20}
+# English ordinals: "third slide", "go to the fifth slide". Indonesian ordinals ("kedua", "ketiga") are
+# "ke" + a number word, so _normalize turns them back into the number word.
+ORDINAL = {"second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+           "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12}
+# How Whisper in Indonesian mode tends to write an English number said right after "slide"
+# ("slide three" -> "slide tri"). Only applied directly after "slide", so "for" in a sentence stays "for".
+AFTER_SLIDE = {"tri": "three", "tree": "three", "free": "three", "for": "four", "fore": "four",
+               "to": "two", "too": "two", "tu": "two", "fife": "five", "sicks": "six"}
 FILLERS = {"oke", "ok", "okay", "ya", "yuk", "ayo", "nah", "tolong", "please", "kita",
-           "ke", "go", "to", "the"}
+           "ke", "go", "to", "the", "number", "nomor"}
 COMMAND_WORDS = (NEXT | PREV | NEXT_WITH_SLIDE | PREV_WITH_SLIDE | FIRST | LAST | PAUSE | RESUME
-                 | UNDO | set(NUM) | {"slide", "belas"})
+                 | UNDO | set(NUM) | set(ORDINAL) | {"slide", "belas"})
 VOCAB = sorted(COMMAND_WORDS)  # fuzzy targets; fillers excluded so a random word can't become one
 MAX_WORDS = 4  # after removing fillers; "back to slide 3" -> back slide 3
 FUZZY_CUTOFF = 0.8  # absorbs small ASR slips: "lanjud"->lanjut, "bali"->balik, "slaid"->slide
@@ -67,6 +76,8 @@ def invalidate_trigger_cache():
 
 
 def _normalize(word):
+    if word.startswith("ke") and word[2:] in NUM:  # "kedua" -> "dua", "ketiga" -> "tiga"
+        return word[2:]
     if word.isdigit() or word in VOCAB or word in FILLERS or word in NOT_FUZZY or len(word) < 3:
         return word
     hit = difflib.get_close_matches(word, VOCAB, n=1, cutoff=FUZZY_CUTOFF)
@@ -110,7 +121,9 @@ def parse(text, profile="powerpoint", disabled_shortcuts=(), wake_word=False):
         if raw_cleaned in triggers:
             return ("shortcut", triggers[raw_cleaned])
 
-    words = [w for w in (_normalize(w) for w in re.findall(r"[a-z0-9]+", text.lower())) if w not in FILLERS]
+    raw = re.findall(r"[a-z0-9]+", text.lower())
+    raw = [AFTER_SLIDE.get(w, w) if i and raw[i - 1] == "slide" else w for i, w in enumerate(raw)]
+    words = [w for w in (_normalize(w) for w in raw) if w not in FILLERS]
     if not words or len(words) > MAX_WORDS:
         if raw_cleaned:
             triggers = _get_triggers(profile, disabled_shortcuts)
@@ -141,11 +154,14 @@ def parse(text, profile="powerpoint", disabled_shortcuts=(), wake_word=False):
         n = _number(words[words.index("slide") + 1:])
         if n:  # "slide 0" falls through and is rejected below
             return ("goto", n)
+        ordinal = next((ORDINAL[w] for w in words if w in ORDINAL), None)
+        if ordinal:  # "third slide", "go to the fifth slide"
+            return ("goto", ordinal)
         if any(w in FIRST for w in words):  # "slide pertama", "kembali ke slide pertama"
             return ("goto", 1)
         if any(w in LAST for w in words):  # "slide terakhir": the engine knows how many slides
             return ("last", None)
-    if any(w in FIRST | LAST for w in words):
+    if any(w in FIRST | LAST or w in ORDINAL for w in words):
         return None  # "pertama", "yang terakhir" without "slide" is speech
     if any(_is_num(w) for w in words):
         return None  # a number without "slide N" ("lanjut dua") is ambiguous
