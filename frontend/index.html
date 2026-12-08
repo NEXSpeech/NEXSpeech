@@ -1016,6 +1016,19 @@
     justify-content: center;
     white-space: nowrap;
   }
+  .slide-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .slide-now input {
+    width: 56px;
+    font: inherit;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
   .controls .main-action {
     min-width: 132px;
     margin: 0 8px;
@@ -1522,6 +1535,8 @@
     <button class="primary main-action" id="start">Mulai sesi</button>
     <button class="accent main-action" id="pause" disabled hidden>Jeda</button>
     <button id="next" disabled aria-label="Slide berikutnya">Berikutnya →</button>
+    <label class="slide-now" title="Pindah slide dengan mouse, atau mulai dari slide lain? Ketik nomor slide yang sedang tampil supaya NEX tetap sinkron. Tidak menekan tombol apa pun.">Slide
+      <input id="slideNow" type="number" min="1" max="500" disabled aria-label="Nomor slide yang sedang tampil"></label>
     <button class="danger" id="stop" disabled>Akhiri sesi</button>
   </div>
 </footer>
@@ -1642,7 +1657,7 @@ function setState(s) {
   const running = !["idle", "stopped"].includes(s);
   $("start").disabled = running;
   $("stop").disabled = $("prev").disabled = $("next").disabled = !running;
-  $("undo").disabled = !running;
+  $("undo").disabled = $("slideNow").disabled = !running;
   $("pause").disabled = !["listening", "paused"].includes(s);
   $("pause").textContent = s === "paused" ? "Lanjutkan" : "Jeda";
   // the middle of the bar: "Mulai sesi" before/after a session, "Jeda"/"Lanjutkan" during one
@@ -1727,6 +1742,8 @@ function slideText(slide, total) {
 function showSlide(slide, total) {
   if (total) slidesTotal = total;
   $("slide").textContent = slideText(slide, total);
+  if (slide && document.activeElement !== $("slideNow")) $("slideNow").value = slide;
+  if (total) $("slideNow").max = total;
   updateSessionArea();
 }
 
@@ -1839,6 +1856,11 @@ function onEvent(ev) {
       }
       break;
     }
+
+    case "sync":  // the presenter moved the slide themselves, or corrected NEX's count
+      showSlide(ev.slide, ev.slides_total);
+      showLastCmd(`→ ${ev.slide}`, ev.source === "keyboard" ? "keyboard / clicker" : "diatur manual");
+      break;
 
     case "shortcut": {
       const scLabel = getShortcutLabel(ev.shortcut);
@@ -2514,6 +2536,10 @@ $("start").onclick = () => run(async () => {
 
 $("pause").onclick = () => run(() => api(state === "paused" ? "/api/session/resume" : "/api/session/pause", {}));
 $("stop").onclick = () => run(() => api("/api/session/stop", {}));
+$("slideNow").onchange = () => {
+  const n = parseInt($("slideNow").value, 10);
+  if (n >= 1) run(() => api("/api/session/slide", { slide: n }));
+};
 $("prev").onclick = () => run(() => api("/api/session/action", { action: "prev" }));
 $("next").onclick = () => run(() => api("/api/session/action", { action: "next" }));
 $("undo").onclick = () => run(() => api("/api/session/action", { action: "undo" }));

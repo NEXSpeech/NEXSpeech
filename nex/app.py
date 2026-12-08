@@ -84,6 +84,10 @@ class ActionIn(BaseModel):
     slide: Optional[int] = Field(None, ge=1, le=500)
 
 
+class SlideIn(BaseModel):
+    slide: int = Field(ge=1, le=500)
+
+
 class FeedbackIn(BaseModel):
     code: str = Field(min_length=1, max_length=20)  # participant code (U1..U5), never a name
     role: Optional[str] = Field(None, max_length=100)
@@ -379,6 +383,15 @@ def manual_action(body: ActionIn):
     if body.action == "goto" and not body.slide:
         raise HTTPException(422, "goto needs a slide number")
     return _engine().act((body.action, body.slide), "manual")
+
+
+@app.post("/api/session/slide")
+def set_slide(body: SlideIn):
+    """Tell NEX which slide is showing (after a mouse click, or starting mid-deck). Presses no key."""
+    ev = _engine().sync(body.slide, "manual", undoable=False)
+    if ev is None:
+        raise HTTPException(422, "Slide di luar jumlah slide")
+    return ev
 
 
 # --- history (Riwayat), feedback (Review), settings (Pengaturan) -----------------

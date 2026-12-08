@@ -28,11 +28,21 @@ CASES = {
     # silence / non-commands
     "slide": None, "": None, "selamat pagi": None, "terima kasih": None, "slide nol": None, "oke": None,
     "dua": None, "lanjut dua": None, "next back": None,
+    # Indonesian ordinals ("slide kedua") and English numbers / ordinals
+    "slide kedua": ("goto", 2), "slide ketiga": ("goto", 3), "slide keempat": ("goto", 4),
+    "slide kedua belas": ("goto", 12), "slide nomor tiga": ("goto", 3), "slide three": ("goto", 3),
+    "Slide four.": ("goto", 4), "slide thirteen": ("goto", 13), "slide number five": ("goto", 5),
+    "third slide": ("goto", 3), "go to the fifth slide": ("goto", 5), "the second slide": ("goto", 2),
+    # Indonesian-mode Whisper spellings of an English number right after "slide"
+    "slide tri": ("goto", 3), "slide tree": ("goto", 3), "slide for": ("goto", 4), "slide to": ("goto", 2),
+    # ordinals and those spellings without "slide" are speech
+    "kedua": None, "yang ketiga": None, "third": None, "the second one": None, "tree": None,
 }
 
 # Phrases presenters say mid-explanation and then pause after. Every one of these used to change
 # the slide; in a real talk none of them may.
 IN_TALK = [
+    "for the second time", "the third point is", "kedua slide ini", "slide ketiga tadi", "slide for you",
     "dan selanjutnya", "yang berikutnya", "langkah berikutnya", "selanjutnya", "berikutnya",
     "kita kembali", "kembali ke topik", "kembali", "sebelumnya", "balik lagi", "next step", "next time",
     "maju ke depan", "mundur sedikit", "di slide dua tadi", "slide tiga tadi", "tadi di slide 5 kita lihat",

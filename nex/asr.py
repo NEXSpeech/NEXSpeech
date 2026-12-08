@@ -6,7 +6,8 @@ import numpy as np
 
 SR = 16000
 BLOCK_S = 0.25
-PROMPT = ("next, lanjut, back, balik, previous, sebelumnya, slide dua, slide 3, "
+PROMPT = ("next, lanjut, back, balik, previous, sebelumnya, slide dua, slide 3, slide kedua, slide ketiga, "
+          "slide three, slide four, third slide, "
           "slide pertama, slide terakhir, first slide, last slide, stop, berhenti, mulai, "
           "layar hitam, black screen, layar putih, white screen, laser, pena, pen, "
           "keluar presentasi, exit")

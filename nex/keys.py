@@ -38,6 +38,43 @@ def send(action, current=None, jump_mode="number"):
         kb.tap(Key.enter)
 
 
+# The presenter's own slide keys (keyboard or a clicker, which sends PageDown/PageUp or arrows).
+# Space, Enter and Backspace also move slides in PowerPoint but are skipped: they are typing keys,
+# so counting them would drift whenever the presenter types in another window.
+NAV_KEYS = {"right": "next", "down": "next", "page_down": "next",
+            "left": "prev", "up": "prev", "page_up": "prev", "home": "first", "end": "last"}
+
+
+def watch(on_move):
+    """Follow the presenter's own slide keys so NEX's slide count stays right. Calls on_move(("next",
+    None)), ("prev", None), ("first"|"last", None) or ("goto", n) for a typed number + Enter.
+    Only these keys are interpreted, nothing is stored, and keys NEX itself pressed (injected) are
+    ignored. Returns the listener (call .stop()), or None in dry-run mode."""
+    if DRY_RUN:
+        return None
+    from pynput import keyboard
+
+    digits = []
+
+    def on_press(key, injected=False):
+        if injected:
+            return
+        char, name = getattr(key, "char", None), getattr(key, "name", None)
+        if char and char.isdigit():
+            digits.append(char)
+            return
+        number = int("".join(digits)) if digits else 0
+        digits.clear()
+        if name == "enter" and number:
+            on_move(("goto", number))
+        elif name in NAV_KEYS:
+            on_move((NAV_KEYS[name], None))
+
+    listener = keyboard.Listener(on_press=on_press)
+    listener.start()
+    return listener
+
+
 def send_shortcut(shortcut_id, profile_name=DEFAULT_PROFILE):
     """Press the shortcut key for the given profile. Respects DRY_RUN."""
     if DRY_RUN:
