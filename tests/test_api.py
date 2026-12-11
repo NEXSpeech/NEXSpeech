@@ -739,3 +739,21 @@ def test_set_current_slide_from_page():
         finally:
             c.post("/api/session/stop")
         assert c.post("/api/session/slide", json={"slide": 2}).status_code == 409  # no session
+
+
+# --- UI language ---------------------------------------------------------------
+
+def test_ui_language_defaults_to_indonesian_and_may_change_during_a_session(monkeypatch):
+    _fake_sd(monkeypatch)
+    with TestClient(app) as c:
+        assert c.get("/api/settings").json()["ui_language"] == "id"
+        assert c.put("/api/settings", json={"ui_language": "fr"}).status_code == 422
+        try:
+            _run_session(c, "")
+            # only the UI language may change while a session runs
+            assert c.put("/api/settings", json={"ui_language": "en"}).json()["ui_language"] == "en"
+            assert c.put("/api/settings", json={"ui_language": "id", "wake_word": True}).status_code == 409
+            assert c.get("/api/status").json()["settings"]["ui_language"] == "en"
+        finally:
+            c.post("/api/session/stop")
+            c.put("/api/settings", json={"ui_language": "id"})

@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
 DEFAULT_SETTINGS = {"model": "tiny", "language": "id", "chunk_s": 1.0, "silence_s": 0.6,
                     "device_name": "",  # saved mic by name ("" = system default); jump_mode unset = profile's
                     "profile": "powerpoint", "disabled_shortcuts": [],
-                    "wake_word": False}  # True: only "NEX <command>" counts
+                    "wake_word": False,  # True: only "NEX <command>" counts
+                    "ui_language": "id"}  # the app's own text: "id" or "en"
 
 
 class DB:

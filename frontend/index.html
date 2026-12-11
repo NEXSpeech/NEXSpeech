@@ -1237,6 +1237,20 @@
   .jump-option-text {
     flex: 1;
   }
+  .lang-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .lang-option {
+    align-items: center;
+  }
+  .lang-option input {
+    margin-top: 0;
+  }
+  .lang-option .jump-option-title {
+    margin: 0;
+  }
   .jump-option-title {
     font-size: 13px;
     font-weight: 600;
@@ -1399,12 +1413,12 @@
         <span id="profileTriggerLabel">PowerPoint</span>
         <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
-      <ul class="profile-menu" id="profileMenu" role="listbox" tabindex="-1" aria-label="Aplikasi presentasi">
+      <ul class="profile-menu" id="profileMenu" role="listbox" tabindex="-1" aria-label="Aplikasi presentasi" data-i18n-attr="aria-label=presApp">
         <li class="profile-option" role="option" id="profileOpt-canva" data-profile="canva" aria-selected="false">
           <img class="app-logo" src="canva.png" alt="">
           <span class="profile-option-text">
             <span class="profile-option-name">Canva</span>
-            <span class="profile-option-hint">Lompat slide dengan tombol panah</span>
+            <span class="profile-option-hint" data-i18n="hintArrows">Pakai tombol panah</span>
           </span>
           <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </li>
@@ -1412,7 +1426,7 @@
           <img class="app-logo" src="microsoft-powerpoint-logo-png-svg.png" alt="">
           <span class="profile-option-text">
             <span class="profile-option-name">PowerPoint</span>
-            <span class="profile-option-hint">Lompat slide dengan nomor</span>
+            <span class="profile-option-hint" data-i18n="hintNumber">Lompat pakai nomor</span>
           </span>
           <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </li>
@@ -1420,7 +1434,7 @@
           <img class="app-logo" src="slides.png" alt="">
           <span class="profile-option-text">
             <span class="profile-option-name">Google Slides</span>
-            <span class="profile-option-hint">Lompat slide dengan nomor</span>
+            <span class="profile-option-hint" data-i18n="hintNumber">Lompat pakai nomor</span>
           </span>
           <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </li>
@@ -1429,15 +1443,15 @@
 
     <div class="header-flags">
       <span class="chip dry-run" id="dryrun" hidden>🧪 DRY RUN</span>
-      <span class="chip wake" id="wakeChip" title="Kata pemicu aktif: hanya ucapan yang diawali NEX yang dijalankan" hidden>Awali dengan <b>"NEX"</b></span>
+      <span class="chip wake" id="wakeChip" title="Kata pemicu aktif" data-i18n-attr="title=wakeChipTitle" data-i18n-html="wakeChip" hidden>Awali <b>"NEX"</b></span>
     </div>
 
     <div class="header-actions">
-      <button type="button" id="openCmdsBtn" class="header-btn" aria-haspopup="dialog" aria-controls="cmdDrawer" title="Daftar perintah suara">
+      <button type="button" id="openCmdsBtn" class="header-btn" aria-haspopup="dialog" aria-controls="cmdDrawer" title="Perintah suara" data-i18n-attr="title=voiceCommands">
         <span class="help-mark" aria-hidden="true">?</span>
-        Perintah
+        <span data-i18n="commands">Perintah</span>
       </button>
-      <button type="button" id="openSettingsBtn" class="header-btn icon" aria-haspopup="dialog" aria-controls="appSettingsDrawer" aria-label="Pengaturan" title="Pengaturan pintasan, mode loncat & kata pemicu">
+      <button type="button" id="openSettingsBtn" class="header-btn icon" aria-haspopup="dialog" aria-controls="appSettingsDrawer" aria-label="Pengaturan" title="Pengaturan" data-i18n-attr="aria-label=settings,title=settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
     </div>
@@ -1445,8 +1459,8 @@
 </header>
 
 <div id="axBanner" role="alert" hidden>
-  <span id="axText">NEX belum bisa menekan tombol slide. Izinkan NEX di Pengaturan Sistem › Privasi &amp; Keamanan › Aksesibilitas.</span>
-  <button type="button" id="axOpen">Buka Pengaturan</button>
+  <span id="axText"></span>
+  <button type="button" id="axOpen" data-i18n="openSettings">Buka Pengaturan</button>
 </div>
 
 <p id="notice" role="alert"></p>
@@ -1454,7 +1468,7 @@
 <!-- One centered column -->
 <main>
   <!-- Status hero: state, slide, voice wave, last command -->
-  <section class="card hero" id="hero" data-state="idle" aria-label="Status sesi">
+  <section class="card hero" id="hero" data-state="idle" aria-label="Status sesi" data-i18n-attr="aria-label=sessionStatus">
     <div class="session-line" id="sessionLine" hidden></div>
 
     <div class="hero-status">
@@ -1463,53 +1477,53 @@
       <span id="slide" class="hero-slide"></span>
     </div>
 
-    <div class="wave" id="level" role="meter" aria-label="Level suara mikrofon"
+    <div class="wave" id="level" role="meter" aria-label="Level mikrofon" data-i18n-attr="aria-label=micLevel"
          aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 
     <div class="last-cmd" id="lastCmdLine" aria-live="polite">
       <span class="last-cmd-main" id="lastCmd"></span>
-      <span class="last-cmd-info" id="lastCmdInfo">Ucapkan "lanjut", "balik", "slide tiga", atau "slide terakhir".</span>
+      <span class="last-cmd-info" id="lastCmdInfo">Coba "lanjut", "balik", atau "slide tiga".</span>
     </div>
 
     <div class="hero-meta">
-      <span id="timer" aria-label="Durasi sesi">00:00</span>
-      · latensi <b id="latency">–</b><span id="rtfChip" hidden> · RTF <b id="rtf">–</b></span>
+      <span id="timer" aria-label="Durasi" data-i18n-attr="aria-label=duration">00:00</span>
+      · <span data-i18n="latency">latensi</span> <b id="latency">–</b><span id="rtfChip" hidden> · RTF <b id="rtf">–</b></span>
     </div>
   </section>
 
   <!-- Before a session: setup -->
   <section class="card" id="setupCard" aria-labelledby="s-label">
     <div class="card-header">
-      <h2 class="label" id="s-label">Sesi baru</h2>
+      <h2 class="label" id="s-label" data-i18n="newSession">Sesi baru</h2>
     </div>
     <div class="form-row">
       <label class="field">
-        Judul sesi
-        <input id="title" value="Latihan presentasi" maxlength="200" placeholder="Judul presentasi">
+        <span data-i18n="title">Judul</span>
+        <input id="title" value="Latihan presentasi" maxlength="200" placeholder="Judul presentasi" data-i18n-attr="placeholder=titlePlaceholder">
       </label>
       <label class="field">
-        Jumlah slide (opsional)
-        <input id="total" type="number" min="1" max="500" placeholder="mis. 12">
+        <span data-i18n="slideCount">Jumlah slide</span>
+        <input id="total" type="number" min="1" max="500" placeholder="Opsional" data-i18n-attr="placeholder=optional">
       </label>
     </div>
 
     <!-- Mic checker: pick the input NEX records from, see its level, test one phrase -->
     <div class="mic-check">
-      <label for="micSelect">Mikrofon</label>
+      <label for="micSelect" data-i18n="mic">Mikrofon</label>
       <div class="mic-row select-row">
         <select id="micSelect">
           <option value="">Bawaan sistem</option>
         </select>
-        <button type="button" class="icon" id="micRefresh" aria-label="Muat ulang daftar mikrofon" title="Muat ulang daftar mikrofon">↻</button>
+        <button type="button" class="icon" id="micRefresh" aria-label="Muat ulang" title="Muat ulang" data-i18n-attr="aria-label=refresh,title=refresh">↻</button>
         <button type="button" id="micCheckBtn">Cek mikrofon</button>
       </div>
       <div class="mic-row level-row">
-        <div class="mic-meter" id="micMeter" role="meter" aria-label="Level mikrofon"
+        <div class="mic-meter" id="micMeter" role="meter" aria-label="Level mikrofon" data-i18n-attr="aria-label=micLevel"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-verdict="idle">
           <div class="mic-meter-fill"></div>
         </div>
         <span class="mic-verdict" id="micVerdict" aria-live="polite" data-verdict="idle">Belum dicek</span>
-        <button type="button" id="micTestBtn" disabled title="Ucapkan satu perintah dan lihat apa yang didengar NEX">Tes</button>
+        <button type="button" id="micTestBtn" disabled title="Tes satu perintah" data-i18n-attr="title=testTitle" data-i18n="test">Tes</button>
       </div>
       <div class="mic-test-result" id="micTestResult" aria-live="polite"></div>
     </div>
@@ -1518,8 +1532,8 @@
   <!-- After a session: summary (in place of the setup card) -->
   <section class="card" id="summary" aria-labelledby="sum-label" hidden>
     <div class="card-header">
-      <h2 class="label" id="sum-label">Ringkasan sesi</h2>
-      <button type="button" class="link-btn" id="editSessionBtn">Ubah judul &amp; slide</button>
+      <h2 class="label" id="sum-label" data-i18n="summary">Ringkasan</h2>
+      <button type="button" class="link-btn" id="editSessionBtn" data-i18n="edit">Ubah</button>
     </div>
     <dl id="summaryList"></dl>
   </section>
@@ -1527,15 +1541,15 @@
   <!-- Transcript -->
   <section class="card transcript-card" aria-labelledby="t-label">
     <div class="card-header">
-      <h2 class="label" id="t-label">Transkrip live</h2>
-      <span class="tag" id="transcribeStatus">Menunggu mikrofon</span>
+      <h2 class="label" id="t-label" data-i18n="transcript">Transkrip live</h2>
+      <span class="tag" id="transcribeStatus">Menunggu</span>
     </div>
 
     <div class="transcript-body" id="transcriptBody">
       <div id="transcriptEmpty" class="empty-state">
         <div class="empty-icon">🎙️</div>
-        <p class="empty-title">Menunggu suara...</p>
-        <p class="empty-desc">Ucapkan <code>"lanjut"</code>, <code>"balik"</code>, atau <code>"slide tiga"</code> untuk berpindah slide.</p>
+        <p class="empty-title" data-i18n="emptyTitle">Belum ada suara</p>
+        <p class="empty-desc" data-i18n-html="emptyDesc">Coba <code>"lanjut"</code> atau <code>"balik"</code>.</p>
       </div>
 
       <ol id="transcript" aria-live="polite"></ol>
@@ -1547,14 +1561,14 @@
 <!-- Bottom Action Bar -->
 <footer>
   <div class="controls">
-    <button id="undo" disabled aria-label="Batalkan perpindahan slide terakhir" title="Kembali ke slide sebelum perpindahan terakhir (ucapkan &quot;batal&quot;)">↶ Batalkan</button>
-    <button id="prev" disabled aria-label="Slide sebelumnya">← Mundur</button>
-    <button class="primary main-action" id="start">Mulai sesi</button>
+    <button id="undo" disabled aria-label="Batalkan perpindahan terakhir" title="Batalkan perpindahan terakhir" data-i18n-attr="aria-label=undoTitle,title=undoTitle" data-i18n="undoBtn">↶ Batalkan</button>
+    <button id="prev" disabled aria-label="Slide sebelumnya" data-i18n-attr="aria-label=action.prev" data-i18n="prevBtn">← Mundur</button>
+    <button class="primary main-action" id="start" data-i18n="start">Mulai sesi</button>
     <button class="accent main-action" id="pause" disabled hidden>Jeda</button>
-    <button id="next" disabled aria-label="Slide berikutnya">Berikutnya →</button>
-    <label class="slide-now" title="Pindah slide dengan mouse, atau mulai dari slide lain? Ketik nomor slide yang sedang tampil supaya NEX tetap sinkron. Tidak menekan tombol apa pun.">Slide
-      <input id="slideNow" type="number" min="1" max="500" disabled aria-label="Nomor slide yang sedang tampil"></label>
-    <button class="danger" id="stop" disabled>Akhiri sesi</button>
+    <button id="next" disabled aria-label="Slide berikutnya" data-i18n-attr="aria-label=action.next" data-i18n="nextBtn">Lanjut →</button>
+    <label class="slide-now" title="Ketik slide yang tampil agar NEX tetap sinkron" data-i18n-attr="title=slideNowTitle"><span data-i18n="slide">Slide</span>
+      <input id="slideNow" type="number" min="1" max="500" disabled aria-label="Slide saat ini" data-i18n-attr="aria-label=slideNow"></label>
+    <button class="danger" id="stop" disabled data-i18n="stop">Akhiri sesi</button>
   </div>
 </footer>
 
@@ -1566,12 +1580,12 @@
   <div class="drawer-header">
     <div>
       <div class="drawer-title-row">
-        <h3 class="drawer-title" id="cmdDrawerTitle">Perintah aktif</h3>
+        <h3 class="drawer-title" id="cmdDrawerTitle" data-i18n="voiceCommands">Perintah suara</h3>
         <span class="tag" id="activeProfileTag">PowerPoint</span>
       </div>
-      <div class="muted" style="font-size: 12px; margin-top: 2px;">Ucapkan salah satu kalimat di bawah.</div>
+      <div class="muted" style="font-size: 12px; margin-top: 2px;" data-i18n="sayAny">Ucapkan salah satu.</div>
     </div>
-    <button class="drawer-close" id="closeCmdDrawerBtn" aria-label="Tutup daftar perintah">&times;</button>
+    <button class="drawer-close" id="closeCmdDrawerBtn" aria-label="Tutup" data-i18n-attr="aria-label=close">&times;</button>
   </div>
   <div class="drawer-body">
     <div id="cmdList" class="cheatsheet-card"></div>
@@ -1582,93 +1596,490 @@
 <aside class="drawer" id="appSettingsDrawer" role="dialog" aria-labelledby="drawerTitle" aria-hidden="true">
   <div class="drawer-header">
     <div>
-      <h3 class="drawer-title" id="drawerTitle">Pengaturan Presentasi</h3>
+      <h3 class="drawer-title" id="drawerTitle" data-i18n="settings">Pengaturan</h3>
       <div class="muted" id="drawerSubtitle" style="font-size: 12px; margin-top: 2px;">Profil: PowerPoint</div>
     </div>
-    <button class="drawer-close" id="closeDrawerBtn" aria-label="Tutup pengaturan">&times;</button>
+    <button class="drawer-close" id="closeDrawerBtn" aria-label="Tutup" data-i18n-attr="aria-label=close">&times;</button>
   </div>
 
   <div class="drawer-body">
-    <!-- Section 1: Jump Mode -->
+    <!-- Section: UI language -->
     <div class="drawer-section">
-      <h4 class="drawer-section-title">Mode Loncat Slide (Jump Mode)</h4>
+      <h4 class="drawer-section-title" data-i18n="language">Bahasa</h4>
+      <div class="lang-picker" role="radiogroup" aria-label="Bahasa" data-i18n-attr="aria-label=language">
+        <label class="jump-option lang-option active">
+          <input type="radio" name="langRadio" value="id" checked>
+          <span class="jump-option-title">Indonesia</span>
+        </label>
+        <label class="jump-option lang-option">
+          <input type="radio" name="langRadio" value="en">
+          <span class="jump-option-title">English</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Section: Jump Mode -->
+    <div class="drawer-section">
+      <h4 class="drawer-section-title" data-i18n="jumpMode">Cara loncat slide</h4>
       <div class="jump-mode-picker">
         <label class="jump-option" id="jumpOptionNumber">
           <input type="radio" name="jumpModeRadio" value="number" checked>
           <div class="jump-option-text">
-            <div class="jump-option-title">Ketik Angka + Enter</div>
-            <p class="jump-option-desc">Ideal untuk PowerPoint & Google Slides. Langsung berpindah ke nomor slide yang disebutkan.</p>
+            <div class="jump-option-title" data-i18n="jumpNumber">Nomor + Enter</div>
+            <p class="jump-option-desc" data-i18n="jumpNumberDesc">Untuk PowerPoint &amp; Google Slides.</p>
           </div>
         </label>
         <label class="jump-option" id="jumpOptionArrows">
           <input type="radio" name="jumpModeRadio" value="arrows">
           <div class="jump-option-text">
-            <div class="jump-option-title">Tombol Panah Bertahap (Arrows)</div>
-            <p class="jump-option-desc">Wajib untuk Canva karena Canva tidak mendukung lompatan angka secara langsung.</p>
+            <div class="jump-option-title" data-i18n="jumpArrows">Tombol panah</div>
+            <p class="jump-option-desc" data-i18n="jumpArrowsDesc">Wajib untuk Canva.</p>
           </div>
         </label>
       </div>
     </div>
 
-    <!-- Section 2: App Shortcuts Checklist with Toggles -->
+    <!-- Section: App Shortcuts Checklist with Toggles -->
     <div class="drawer-section">
-      <h4 class="drawer-section-title">Pintasan Suara Aktif</h4>
+      <h4 class="drawer-section-title" data-i18n="voiceShortcuts">Pintasan suara</h4>
       <div id="drawerShortcutList"></div>
     </div>
 
     <!-- Section: Wake Word -->
     <div class="drawer-section">
-      <h4 class="drawer-section-title">Kata Pemicu (Wake Word)</h4>
+      <h4 class="drawer-section-title" data-i18n="wakeWord">Kata pemicu</h4>
       <div class="jump-option wake-option" id="wakeWordOption">
         <div class="jump-option-text">
-          <div class="jump-option-title">Awali perintah dengan "NEX"</div>
-          <p class="jump-option-desc">Hanya ucapan yang diawali "NEX" yang dijalankan, mis. "NEX lanjut", "NEX slide empat", "NEX layar hitam", "NEX berhenti", "NEX mulai". Mencegah slide berpindah saat kata seperti "lanjut" atau "slide 4" muncul di tengah penjelasan.</p>
-          <p class="jump-option-desc wake-lock" id="wakeWordLock" hidden>Sesi sedang berjalan. Akhiri sesi untuk mengubah pengaturan ini.</p>
+          <div class="jump-option-title" data-i18n="wakeTitle">Awali perintah dengan "NEX"</div>
+          <p class="jump-option-desc" data-i18n="wakeDesc">Mis. "NEX lanjut". Mencegah perintah tak sengaja.</p>
+          <p class="jump-option-desc wake-lock" id="wakeWordLock" data-i18n="wakeLock" hidden>Akhiri sesi untuk mengubah.</p>
         </div>
-        <label class="toggle" title="Wajibkan kata pemicu NEX">
-          <input type="checkbox" id="wakeWordToggle" aria-label="Wajibkan kata pemicu NEX">
+        <label class="toggle" title="Wajibkan NEX" data-i18n-attr="title=wakeToggle">
+          <input type="checkbox" id="wakeWordToggle" aria-label="Wajibkan NEX" data-i18n-attr="aria-label=wakeToggle">
           <span class="slider"></span>
         </label>
       </div>
     </div>
 
-    <!-- Section 3: Focus Cue Reminder -->
-    <div class="focus-cue-card">
-      <b>💡 Tips Fokus Jendela:</b>
-      Setelah menekan "Mulai sesi", klik sekali jendela presentasi Anda (PowerPoint / Canva / Slides) agar tombol keyboard diterima oleh slideshow.
+    <!-- Section: Focus Cue Reminder -->
+    <div class="focus-cue-card" data-i18n-html="focusTip">
+      <b>💡 Tips:</b> setelah mulai sesi, klik jendela presentasi agar tombol slide terkirim.
     </div>
   </div>
 </aside>
 
 <script>
 const $ = id => document.getElementById(id);
-const STATES = {
-  idle: "Siap",
-  starting: "Memulai…",
-  calibrating: "Kalibrasi kebisingan…",
-  listening: "Mendengarkan",
-  paused: "Dijeda",
-  stopped: "Selesai"
+// --- UI language: every piece of app text, in Indonesian (default) and English ---
+// Voice commands are not translated: the recognizer accepts the Indonesian and English phrases in either.
+const I18N = {
+  id: {
+    docTitle: "Nex · Sesi Live",
+    presApp: "Aplikasi presentasi",
+    hintArrows: "Pakai tombol panah",
+    hintNumber: "Lompat pakai nomor",
+    wakeChip: 'Awali <b>"NEX"</b>',
+    wakeChipTitle: "Kata pemicu aktif",
+    commands: "Perintah",
+    voiceCommands: "Perintah suara",
+    settings: "Pengaturan",
+    openSettings: "Buka Pengaturan",
+    permAccessibility: "NEX perlu izin Aksesibilitas untuk menekan tombol slide.",
+    permInputMonitoring: "NEX perlu izin Pemantauan Input agar nomor slide tetap sinkron.",
+    permAsked: "Sudah diizinkan? Buka ulang NEX.",
+    sessionStatus: "Status sesi",
+    micLevel: "Level mikrofon",
+    duration: "Durasi",
+    latency: "latensi",
+    "state.idle": "Siap",
+    "state.starting": "Memulai…",
+    "state.calibrating": "Kalibrasi…",
+    "state.listening": "Mendengarkan",
+    "state.paused": "Dijeda",
+    "state.stopped": "Selesai",
+    "status.waiting": "Menunggu",
+    "status.listening": "Mendengarkan",
+    "status.calibrating": "Kalibrasi…",
+    "status.paused": "Dijeda",
+    cmdHint: 'Coba "lanjut", "balik", atau "slide tiga".',
+    newSession: "Sesi baru",
+    title: "Judul",
+    titlePlaceholder: "Judul presentasi",
+    slideCount: "Jumlah slide",
+    optional: "Opsional",
+    mic: "Mikrofon",
+    systemDefault: "Bawaan sistem",
+    systemDefaultSuffix: "(bawaan)",
+    notConnected: "(tidak terhubung)",
+    refresh: "Muat ulang",
+    checkMic: "Cek mikrofon",
+    stopCheck: "Stop",
+    notChecked: "Belum dicek",
+    test: "Tes",
+    testTitle: "Tes satu perintah",
+    summary: "Ringkasan",
+    edit: "Ubah",
+    transcript: "Transkrip live",
+    emptyTitle: "Belum ada suara",
+    emptyDesc: 'Coba <code>"lanjut"</code> atau <code>"balik"</code>.',
+    undoBtn: "↶ Batalkan",
+    undoTitle: "Batalkan perpindahan terakhir",
+    prevBtn: "← Mundur",
+    nextBtn: "Lanjut →",
+    start: "Mulai sesi",
+    pause: "Jeda",
+    resume: "Lanjutkan",
+    slide: "Slide",
+    slideNow: "Slide saat ini",
+    slideNowTitle: "Ketik slide yang tampil agar NEX tetap sinkron",
+    stop: "Akhiri sesi",
+    sayAny: "Ucapkan salah satu.",
+    close: "Tutup",
+    language: "Bahasa",
+    jumpMode: "Cara loncat slide",
+    jumpNumber: "Nomor + Enter",
+    jumpNumberDesc: "Untuk PowerPoint & Google Slides.",
+    jumpArrows: "Tombol panah",
+    jumpArrowsDesc: "Wajib untuk Canva.",
+    voiceShortcuts: "Pintasan suara",
+    wakeWord: "Kata pemicu",
+    wakeTitle: 'Awali perintah dengan "NEX"',
+    wakeDesc: 'Mis. "NEX lanjut". Mencegah perintah tak sengaja.',
+    wakeLock: "Akhiri sesi untuk mengubah.",
+    wakeToggle: "Wajibkan NEX",
+    focusTip: "<b>💡 Tips:</b> setelah mulai sesi, klik jendela presentasi agar tombol slide terkirim.",
+    profile: "Profil: {name}",
+    session: "Sesi",
+    nSlides: "{n} slide",
+    slideOf: "slide {n} dari {total}",
+    slideN: "slide {n}",
+    "action.next": "Slide berikutnya",
+    "action.prev": "Slide sebelumnya",
+    "action.undo": "Batalkan",
+    "action.goto": "Ke slide",
+    "action.last": "Slide terakhir",
+    "action.pause": "Jeda",
+    "action.resume": "Lanjutkan",
+    "sc.blackout": "Layar hitam",
+    "sc.whiteout": "Layar putih",
+    "sc.laser": "Laser pointer",
+    "sc.pen": "Pena",
+    "sc.exit": "Keluar presentasi",
+    voice: "suara",
+    button: "tombol",
+    keyboard: "keyboard / clicker",
+    manual: "diatur manual",
+    longSentence: "diabaikan (kalimat panjang)",
+    noSlide: "Slide {n} tidak ada.",
+    noSlideBadge: "slide {n} tidak ada",
+    needTotal: "Isi jumlah slide dulu.",
+    needTotalBadge: "jumlah slide belum diisi",
+    nothingToUndo: "Tidak ada yang bisa dibatalkan.",
+    nothingToUndoBadge: "tak ada yang dibatalkan",
+    pausedCtl: 'Dijeda (ucapkan "{cmd}")',
+    resumedCtl: "Mendengarkan lagi",
+    noticeCalibrating: "Diam 2 detik untuk kalibrasi.",
+    noticePaused: 'Dijeda. Ucapkan "{cmd}" atau klik Lanjutkan.',
+    noticeListening: "Klik jendela presentasi sekarang.",
+    noticeLoading: "Memuat model… (pertama kali ±15 detik)",
+    micMissing: 'Mikrofon "{name}" tidak ada, pakai bawaan sistem.',
+    micProblem: "Masalah mikrofon: ",
+    wakeSaveFailed: "Kata pemicu gagal disimpan: ",
+    langSaveFailed: "Bahasa gagal disimpan: ",
+    groupNav: "Navigasi",
+    groupShortcuts: "Pintasan {name}",
+    groupControl: "Kontrol",
+    cmdGoto: "Loncat ke slide",
+    cmdFirst: "Slide pertama",
+    cmdTip: 'Ucapkan perintahnya saja, mis. "tolong ke slide tiga".',
+    wakeNote: 'Awali setiap perintah dengan "NEX".',
+    turnOff: "Matikan",
+    turnOn: "Nyalakan",
+    "verdict.calibrating": "Kalibrasi…",
+    "verdict.silent": "Coba bicara",
+    "verdict.quiet": "Terlalu pelan",
+    "verdict.good": "Bagus",
+    "verdict.no_signal": "Tidak ada sinyal",
+    micNoSignal: "Tidak ada sinyal. Izinkan akses mikrofon untuk NEX di pengaturan privasi, lalu cek lagi.",
+    loadingModel: "Memuat model…",
+    stayQuiet: "Diam sebentar…",
+    sayCmd: 'Ucapkan "{cmd}"',
+    testCmd: "lanjut",
+    modelFailed: "Model gagal dimuat: ",
+    unrecognized: "Ada suara, tapi tak ada kata yang dikenali",
+    noSpeech: "Tidak ada suara",
+    notCommand: "Bukan perintah",
+    "sum.duration": "Durasi",
+    "sum.voice": "Perintah suara",
+    "sum.manual": "Perintah tombol",
+    "sum.p50": "Latensi P50",
+    "sum.p95": "Latensi P95",
+    "sum.rtf": "Real-time factor",
+    "err.refreshBusy": "Hentikan cek mikrofon atau sesi dulu.",
+    "err.micList": "Daftar mikrofon tak terbaca.",
+    "err.sessionRunning": "Sesi sedang berjalan.",
+    "err.micNotFound": "Mikrofon tidak ditemukan.",
+    "err.checkNotRunning": "Cek mikrofon belum berjalan.",
+    "err.testRunning": "Tes mikrofon sedang berjalan.",
+    "err.noSession": "Tidak ada sesi berjalan.",
+    "err.slideRange": "Slide di luar jumlah slide.",
+    "err.settingsLocked": "Akhiri sesi dulu untuk mengubah pengaturan.",
+    "err.micOpen": "Mikrofon tak bisa dibuka. Tekan ↻ lalu pilih lagi.",
+  },
+  en: {
+    docTitle: "Nex · Live Session",
+    presApp: "Presentation app",
+    hintArrows: "Uses arrow keys",
+    hintNumber: "Jumps by number",
+    wakeChip: 'Say <b>"NEX"</b> first',
+    wakeChipTitle: "Wake word on",
+    commands: "Commands",
+    voiceCommands: "Voice commands",
+    settings: "Settings",
+    openSettings: "Open Settings",
+    permAccessibility: "NEX needs Accessibility access to press slide keys.",
+    permInputMonitoring: "NEX needs Input Monitoring access to keep slide numbers in sync.",
+    permAsked: "Already allowed? Reopen NEX.",
+    sessionStatus: "Session status",
+    micLevel: "Mic level",
+    duration: "Duration",
+    latency: "latency",
+    "state.idle": "Ready",
+    "state.starting": "Starting…",
+    "state.calibrating": "Calibrating…",
+    "state.listening": "Listening",
+    "state.paused": "Paused",
+    "state.stopped": "Done",
+    "status.waiting": "Waiting",
+    "status.listening": "Listening",
+    "status.calibrating": "Calibrating…",
+    "status.paused": "Paused",
+    cmdHint: 'Try "next", "back", or "slide three".',
+    newSession: "New session",
+    title: "Title",
+    titlePlaceholder: "Presentation title",
+    slideCount: "Slides",
+    optional: "Optional",
+    mic: "Microphone",
+    systemDefault: "System default",
+    systemDefaultSuffix: "(default)",
+    notConnected: "(not connected)",
+    refresh: "Refresh",
+    checkMic: "Check mic",
+    stopCheck: "Stop",
+    notChecked: "Not checked",
+    test: "Test",
+    testTitle: "Try one command",
+    summary: "Summary",
+    edit: "Edit",
+    transcript: "Live transcript",
+    emptyTitle: "No speech yet",
+    emptyDesc: 'Try <code>"next"</code> or <code>"back"</code>.',
+    undoBtn: "↶ Undo",
+    undoTitle: "Undo last move",
+    prevBtn: "← Back",
+    nextBtn: "Next →",
+    start: "Start session",
+    pause: "Pause",
+    resume: "Resume",
+    slide: "Slide",
+    slideNow: "Current slide",
+    slideNowTitle: "Enter the slide on screen to keep NEX in sync",
+    stop: "End session",
+    sayAny: "Say any of these.",
+    close: "Close",
+    language: "Language",
+    jumpMode: "Slide jumps",
+    jumpNumber: "Number + Enter",
+    jumpNumberDesc: "For PowerPoint & Google Slides.",
+    jumpArrows: "Arrow keys",
+    jumpArrowsDesc: "Required for Canva.",
+    voiceShortcuts: "Voice shortcuts",
+    wakeWord: "Wake word",
+    wakeTitle: 'Start commands with "NEX"',
+    wakeDesc: 'E.g. "NEX next". Prevents accidental commands.',
+    wakeLock: "End the session to change this.",
+    wakeToggle: "Require NEX",
+    focusTip: "<b>💡 Tip:</b> after starting, click your presentation window so slide keys reach it.",
+    profile: "Profile: {name}",
+    session: "Session",
+    nSlides: "{n} slides",
+    slideOf: "slide {n} of {total}",
+    slideN: "slide {n}",
+    "action.next": "Next slide",
+    "action.prev": "Previous slide",
+    "action.undo": "Undo",
+    "action.goto": "Go to slide",
+    "action.last": "Last slide",
+    "action.pause": "Pause",
+    "action.resume": "Resume",
+    "sc.blackout": "Black screen",
+    "sc.whiteout": "White screen",
+    "sc.laser": "Laser pointer",
+    "sc.pen": "Pen",
+    "sc.exit": "Exit presentation",
+    voice: "voice",
+    button: "button",
+    keyboard: "keyboard / clicker",
+    manual: "set manually",
+    longSentence: "ignored (long sentence)",
+    noSlide: "No slide {n}.",
+    noSlideBadge: "no slide {n}",
+    needTotal: "Set the slide count first.",
+    needTotalBadge: "slide count not set",
+    nothingToUndo: "Nothing to undo.",
+    nothingToUndoBadge: "nothing to undo",
+    pausedCtl: 'Paused (say "{cmd}")',
+    resumedCtl: "Listening again",
+    noticeCalibrating: "Stay quiet for 2 seconds to calibrate.",
+    noticePaused: 'Paused. Say "{cmd}" or click Resume.',
+    noticeListening: "Click your presentation window now.",
+    noticeLoading: "Loading model… (first time ~15 s)",
+    micMissing: 'Mic "{name}" not found, using system default.',
+    micProblem: "Mic problem: ",
+    wakeSaveFailed: "Couldn't save wake word: ",
+    langSaveFailed: "Couldn't save language: ",
+    groupNav: "Navigation",
+    groupShortcuts: "{name} shortcuts",
+    groupControl: "Listening",
+    cmdGoto: "Go to slide",
+    cmdFirst: "First slide",
+    cmdTip: 'Say only the command, e.g. "go to slide three".',
+    wakeNote: 'Start every command with "NEX".',
+    turnOff: "Turn off",
+    turnOn: "Turn on",
+    "verdict.calibrating": "Calibrating…",
+    "verdict.silent": "Say something",
+    "verdict.quiet": "Too quiet",
+    "verdict.good": "Good",
+    "verdict.no_signal": "No signal",
+    micNoSignal: "No signal. Allow NEX to use the mic in privacy settings, then check again.",
+    loadingModel: "Loading model…",
+    stayQuiet: "Stay quiet…",
+    sayCmd: 'Say "{cmd}"',
+    testCmd: "next",
+    modelFailed: "Model failed to load: ",
+    unrecognized: "Heard sound, but no words",
+    noSpeech: "No speech heard",
+    notCommand: "Not a command",
+    "sum.duration": "Duration",
+    "sum.voice": "Voice commands",
+    "sum.manual": "Button commands",
+    "sum.p50": "Latency P50",
+    "sum.p95": "Latency P95",
+    "sum.rtf": "Real-time factor",
+    "err.refreshBusy": "Stop the mic check or session first.",
+    "err.micList": "Couldn't read the mic list.",
+    "err.sessionRunning": "A session is running.",
+    "err.micNotFound": "Mic not found.",
+    "err.checkNotRunning": "Mic check isn't running.",
+    "err.testRunning": "A mic test is already running.",
+    "err.noSession": "No session is running.",
+    "err.slideRange": "Slide is out of range.",
+    "err.settingsLocked": "End the session to change settings.",
+    "err.micOpen": "Can't open the mic. Press ↻ and pick it again.",
+  },
 };
-const ACTIONS = {
-  next: "Slide berikutnya",
-  prev: "Slide sebelumnya",
-  undo: "Batalkan",
-  goto: "Ke slide"
-};
-const CMD_HINT = 'Ucapkan "lanjut", "balik", "slide tiga", atau "slide terakhir".';
+let lang = "id";
+
+function t(key, vars = {}) {
+  const s = I18N[lang][key] ?? I18N.id[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+}
+
+// Server messages (FastAPI "detail", mic errors) come in one language: show them in the UI's
+const SERVER_TEXT = [
+  [/^Hentikan cek mikrofon atau sesi/, "err.refreshBusy"],
+  [/^Daftar mikrofon tidak bisa dibaca/, "err.micList"],
+  [/^Sesi sedang berjalan|^A session is already running/, "err.sessionRunning"],
+  [/^Mikrofon tidak ditemukan/, "err.micNotFound"],
+  [/^Cek mikrofon belum berjalan/, "err.checkNotRunning"],
+  [/^Tes mikrofon sedang berjalan/, "err.testRunning"],
+  [/^No running session/, "err.noSession"],
+  [/^Slide di luar jumlah slide/, "err.slideRange"],
+  [/^Stop the session before changing settings/, "err.settingsLocked"],
+  [/^Mikrofon tidak bisa dibuka/, "err.micOpen"],
+];
+function serverText(msg) {
+  const hit = SERVER_TEXT.find(([re]) => re.test(msg || ""));
+  return hit ? t(hit[1]) : msg;
+}
+
+// Text that follows the language: el shows fn(), and shows it again after a language change
+const liveText = new Set();
+function setLive(el, fn) {
+  el._text = fn;
+  liveText.add(el);
+  setText(el, fn());
+}
+
+function translatePage() {
+  document.documentElement.lang = lang;
+  document.title = t("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-attr]").forEach(el => {
+    for (const pair of el.dataset.i18nAttr.split(",")) {
+      const [attr, key] = pair.split("=");
+      el.setAttribute(attr, t(key));
+    }
+  });
+}
+
+function applyLang(l) {
+  lang = l === "en" ? "en" : "id";
+  document.querySelectorAll('input[name="langRadio"]').forEach(r => {
+    r.checked = r.value === lang;
+    r.closest(".lang-option").classList.toggle("active", r.checked);
+  });
+  translatePage();
+  // the parts drawn from state
+  renderState();
+  showSlide(currentSlide);
+  for (const el of liveText) setText(el, el._text());
+  applyWakeWord(wakeWord, false);  // the example commands, and their "NEX" prefix
+  showProfile(currentProfile);
+  if (micList) renderMicList(micList);
+  if (lastSummary) renderSummary(lastSummary);
+  checkAccessibility();
+  loadCheatSheet();
+}
+
+document.querySelectorAll('input[name="langRadio"]').forEach(radio => {
+  radio.addEventListener("change", async e => {
+    applyLang(e.target.value);
+    try {
+      await apiPut("/api/settings", { ui_language: lang });
+    } catch (err) {
+      notice(t("langSaveFailed") + err.message);
+    }
+  });
+});
+
+let currentSlide = null;  // slide shown in the hero, kept to redraw it in another language
+let micList = null;  // last /api/microphones answer, kept to redraw the list in another language
+let lastSummary = null;  // last session summary, kept to redraw it in another language
 let state = "idle", startedAt = null, lastFinal = null;
 let currentProfile = "powerpoint";
 let disabledShortcuts = [];
 let profileData = null;
 let wakeWord = false;  // true: only "NEX <perintah>" is a command
 let slidesTotal = null;  // slide count of the running session, when known
-let sessionMic = "";  // mic the running session records from ("Bawaan sistem" = OS default)
+let sessionMic = "";  // mic the running session records from ("" = OS default)
 let micMissingNote = "";  // set when the saved mic was not connected at session start
 
 function setState(s) {
   state = s;
-  $("state").textContent = STATES[s] || s;
+  renderState();
+  if (s !== "listening") resetWave();
+  if (["idle", "stopped"].includes(s)) micMissingNote = "";
+  stateNotice(s);
+}
+
+// Everything that shows the session state (redrawn as-is on a language change)
+function renderState() {
+  const s = state;
+  $("state").textContent = t(`state.${s}`);
   $("hero").dataset.state = s;
 
   const running = !["idle", "stopped"].includes(s);
@@ -1676,7 +2087,7 @@ function setState(s) {
   $("stop").disabled = $("prev").disabled = $("next").disabled = !running;
   $("undo").disabled = $("slideNow").disabled = !running;
   $("pause").disabled = !["listening", "paused"].includes(s);
-  $("pause").textContent = s === "paused" ? "Lanjutkan" : "Jeda";
+  $("pause").textContent = t(s === "paused" ? "resume" : "pause");
   // the middle of the bar: "Mulai sesi" before/after a session, "Jeda"/"Lanjutkan" during one
   $("start").hidden = running;
   $("pause").hidden = !running;
@@ -1685,43 +2096,30 @@ function setState(s) {
   // settings are locked while a session runs (PUT /api/settings answers 409)
   $("wakeWordToggle").disabled = running;
   $("wakeWordLock").hidden = !running;
-  if (s !== "listening") resetWave();
   updateSessionArea();
 
-  // Update transcript status badge
-  if (s === "listening") {
-    $("transcribeStatus").textContent = "Mendengarkan suara";
-    $("transcribeStatus").style.color = "var(--ok)";
-    $("transcribeStatus").style.borderColor = "var(--ok)";
-  } else if (s === "calibrating") {
-    $("transcribeStatus").textContent = "Mengukur kebisingan…";
-    $("transcribeStatus").style.color = "var(--brand)";
-    $("transcribeStatus").style.borderColor = "var(--brand)";
-  } else if (s === "paused") {
-    $("transcribeStatus").textContent = "Sesi dijeda";
-    $("transcribeStatus").style.color = "var(--muted)";
-    $("transcribeStatus").style.borderColor = "var(--border)";
-  } else {
-    $("transcribeStatus").textContent = "Menunggu sesi";
-    $("transcribeStatus").style.color = "var(--muted)";
-    $("transcribeStatus").style.borderColor = "var(--border)";
-  }
-
-  if (!running) micMissingNote = "";
-  stateNotice(s);
+  // Transcript status badge
+  const [status, color, border] = {
+    listening: ["listening", "var(--ok)", "var(--ok)"],
+    calibrating: ["calibrating", "var(--brand)", "var(--brand)"],
+    paused: ["paused", "var(--muted)", "var(--border)"],
+  }[s] || ["waiting", "var(--muted)", "var(--border)"];
+  $("transcribeStatus").textContent = t(`status.${status}`);
+  $("transcribeStatus").style.color = color;
+  $("transcribeStatus").style.borderColor = border;
 }
 
 // The notice for a session state; while starting/listening it keeps the "saved mic missing" note
 function stateNotice(s) {
-  const withMic = msg => notice([micMissingNote, msg].filter(Boolean).join(" "));
+  const withMic = key => notice(() => [micMissingNote && t("micMissing", { name: micMissingNote }), t(key)].filter(Boolean).join(" "));
   if (s === "calibrating") {
-    withMic("Diam 2 detik: Nex sedang mengukur kebisingan ruangan.");
+    withMic("noticeCalibrating");
   } else if (s === "paused") {
-    notice(`Dijeda: Nex tidak menjalankan perintah. Ucapkan "${wakeText("mulai")}" atau klik Lanjutkan.`);
+    notice(() => t("noticePaused", { cmd: wakeText("mulai") }));
   } else if (s === "listening") {
-    withMic("Klik jendela presentasi sekarang agar tombol slide terkirim ke sana.");
+    withMic("noticeListening");
   } else if (s === "starting") {
-    if (micMissingNote) notice(micMissingNote);
+    if (micMissingNote) notice(() => t("micMissing", { name: micMissingNote }));
   } else {
     notice("");
   }
@@ -1730,17 +2128,19 @@ function stateNotice(s) {
 // Setup card before a session, one line during it, the summary after it
 function updateSessionArea() {
   const running = !["idle", "stopped"].includes(state);
-  const title = $("title").value.trim() || "Sesi";
+  const title = $("title").value.trim() || t("session");
   const total = slidesTotal || parseInt($("total").value, 10) || null;
-  $("sessionLine").textContent = [title, total && `${total} slide`, sessionMic].filter(Boolean).join(" · ");
+  const mic = sessionMic === "Bawaan sistem" ? t("systemDefault") : sessionMic;  // the server's name for the OS default
+  $("sessionLine").textContent = [title, total && t("nSlides", { n: total }), mic].filter(Boolean).join(" · ");
   $("sessionLine").hidden = !running;
   if (running) $("summary").hidden = true;
   $("setupCard").hidden = running || !$("summary").hidden;
 }
 
+// msg: a string, or a function that gives it (so it follows a language change)
 function notice(msg) {
-  $("notice").textContent = msg;
-  $("notice").style.display = msg ? "block" : "none";
+  setLive($("notice"), typeof msg === "function" ? msg : () => msg);
+  $("notice").style.display = $("notice").textContent ? "block" : "none";
 }
 
 function clock() {
@@ -1753,26 +2153,28 @@ setInterval(() => {
 }, 500);
 
 function slideText(slide, total) {
-  return slide ? (total ? `slide ${slide} dari ${total}` : `slide ${slide}`) : "";
+  return slide ? (total ? t("slideOf", { n: slide, total }) : t("slideN", { n: slide })) : "";
 }
 
 function showSlide(slide, total) {
   if (total) slidesTotal = total;
-  $("slide").textContent = slideText(slide, total);
+  currentSlide = slide;
+  $("slide").textContent = slideText(slide, slidesTotal);
   if (slide && document.activeElement !== $("slideNow")) $("slideNow").value = slide;
   if (total) $("slideNow").max = total;
   updateSessionArea();
 }
 
-// Last command line under the wave; tone "warn" marks a rejected command
+// Last command line under the wave; tone "warn" marks a rejected command.
+// info is a function, so the line follows a language change
 function showLastCmd(main, info, tone = "") {
   $("lastCmd").textContent = main;
-  $("lastCmdInfo").textContent = info;
+  setLive($("lastCmdInfo"), info);
   $("lastCmdLine").classList.toggle("warn", tone === "warn");
 }
 
 function cmdHint() {
-  return CMD_HINT.replace(/"([^"]+)"/g, (_, cmd) => `"${wakeText(cmd)}"`);
+  return t("cmdHint").replace(/"([^"]+)"/g, (_, cmd) => `"${wakeText(cmd)}"`);
 }
 
 // --- Voice wave: a scrolling row of bars fed by "level" events ---
@@ -1821,7 +2223,7 @@ function addFinal(ev) {
 
   body.append(p);
   if (ev.after_cut) {
-    body.append(badge("lanjutan kalimat panjang, diabaikan", "skip"));
+    body.append(badge(t("longSentence"), "skip"));
   }
   li.append(t, body);
   $("transcript").append(li);
@@ -1866,23 +2268,23 @@ function onEvent(ev) {
     case "command": {
       showSlide(ev.slide, ev.slides_total);
       const lat = ev.latency != null ? `${ev.latency.toFixed(2)} s` : null;
-      showLastCmd(`→ ${ev.slide}`, `${ACTIONS[ev.action]} · ${ev.source === "voice" ? "suara" : "tombol"}${lat ? " · " + lat : ""}`);
+      showLastCmd(`→ ${ev.slide}`, () => [t(`action.${ev.action}`), t(ev.source === "voice" ? "voice" : "button"), lat].filter(Boolean).join(" · "));
       if (lat) $("latency").textContent = lat;
       if (ev.source === "voice" && lastFinal) {
-        lastFinal.append(badge(`${ACTIONS[ev.action]} → ${ev.slide}`, "cmd"));
+        lastFinal.append(badge(`${t(`action.${ev.action}`)} → ${ev.slide}`, "cmd"));
       }
       break;
     }
 
     case "sync":  // the presenter moved the slide themselves, or corrected NEX's count
       showSlide(ev.slide, ev.slides_total);
-      showLastCmd(`→ ${ev.slide}`, ev.source === "keyboard" ? "keyboard / clicker" : "diatur manual");
+      showLastCmd(`→ ${ev.slide}`, () => t(ev.source === "keyboard" ? "keyboard" : "manual"));
       break;
 
     case "shortcut": {
       const scLabel = getShortcutLabel(ev.shortcut);
       const lat = ev.latency != null ? `${ev.latency.toFixed(2)} s` : null;
-      showLastCmd(scLabel, `${ev.source === "voice" ? "suara" : "tombol"}${lat ? " · " + lat : ""}`);
+      showLastCmd(scLabel, () => [t(ev.source === "voice" ? "voice" : "button"), lat].filter(Boolean).join(" · "));
       if (lat) $("latency").textContent = lat;
       if (ev.source === "voice" && lastFinal) {
         lastFinal.append(badge(scLabel, "cmd"));
@@ -1891,19 +2293,18 @@ function onEvent(ev) {
     }
 
     case "rejected": {
-      const why = ev.reason || `Slide ${ev.slide} tidak ada, perintah diabaikan.`;
-      showLastCmd("", why, "warn");
+      const why = ev.action === "undo" ? "nothingToUndo" : ev.action === "last" ? "needTotal" : "noSlide";
+      showLastCmd("", () => t(why, { n: ev.slide }), "warn");
       if (ev.source === "voice" && lastFinal) {
-        lastFinal.append(badge(ev.action === "undo" ? "tidak ada yang bisa dibatalkan"
-          : ev.reason ? "slide terakhir tidak diketahui" : `slide ${ev.slide} tidak ada`, "skip"));
+        lastFinal.append(badge(t(why + "Badge", { n: ev.slide }), "skip"));
       }
       break;
     }
 
     case "control": {
-      const label = ev.action === "pause" ? `Pendengaran dijeda (ucapkan "${wakeText("mulai")}")` : "Mendengarkan lagi";
+      const label = () => ev.action === "pause" ? t("pausedCtl", { cmd: wakeText("mulai") }) : t("resumedCtl");
       showLastCmd("", label);
-      if (lastFinal) lastFinal.append(badge(label, "cmd"));
+      if (lastFinal) lastFinal.append(badge(label(), "cmd"));
       break;
     }
 
@@ -1922,7 +2323,7 @@ function onEvent(ev) {
     }
 
     case "error":
-      notice("Masalah mikrofon: " + ev.message);
+      notice(() => t("micProblem") + serverText(ev.message));
       break;
 
     case "mic_check":
@@ -1960,8 +2361,10 @@ async function api(path, body) {
   const r = await fetch(path, opts);
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const err = new Error(typeof data.detail === "string" ? data.detail : r.statusText);
+    const raw = typeof data.detail === "string" ? data.detail : r.statusText;
+    const err = new Error(serverText(raw));
     err.status = r.status;
+    err.raw = raw;
     throw err;
   }
   return data;
@@ -1974,7 +2377,7 @@ async function apiPut(path, body) {
     body: JSON.stringify(body)
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : r.statusText);
+  if (!r.ok) throw new Error(serverText(typeof data.detail === "string" ? data.detail : r.statusText));
   return data;
 }
 
@@ -1988,6 +2391,7 @@ async function run(fn) {
 
 // --- App Profile & Cheat-Sheet Management ---
 function getShortcutLabel(shortcutId) {
+  if (I18N.id[`sc.${shortcutId}`]) return t(`sc.${shortcutId}`);
   if (profileData && profileData.shortcuts && profileData.shortcuts[shortcutId]) {
     return profileData.shortcuts[shortcutId].label;
   }
@@ -2001,7 +2405,7 @@ async function loadCheatSheet() {
 
     // Update active profile tag in cheat-sheet and drawer subtitle
     if ($("activeProfileTag")) $("activeProfileTag").textContent = p.label;
-    if ($("drawerSubtitle")) $("drawerSubtitle").textContent = `Profil: ${p.label}`;
+    if ($("drawerSubtitle")) $("drawerSubtitle").textContent = t("profile", { name: p.label });
 
     // Update Jump Mode radio in drawer
     const isArrows = (p.jump_mode === "arrows");
@@ -2016,41 +2420,41 @@ async function loadCheatSheet() {
     if (wakeWord) {
       const note = document.createElement("div");
       note.className = "wake-note";
-      note.textContent = 'Kata pemicu aktif: awali setiap perintah dengan "NEX".';
+      note.textContent = t("wakeNote");
       list.append(note);
     }
 
     // 1. Navigation group
-    const navGroup = makeGroup("Navigasi Utama");
+    const navGroup = makeGroup(t("groupNav"));
     navGroup.append(
-      cmdRow("Slide berikutnya", "→", ["next", "lanjut", "lanjutkan", "slide berikutnya", "slide selanjutnya"]),
-      cmdRow("Slide sebelumnya", "←", ["back", "balik", "previous", "prev", "slide sebelumnya"]),
-      cmdRow("Batalkan perpindahan", "↶", ["batal", "batalkan", "undo", "salah slide"]),
-      cmdRow("Loncat ke slide", "N ⏎", ["slide 3", "slide tiga", "slide dua belas", "slide kedua", "third slide"]),
-      cmdRow("Slide pertama", "", ["slide pertama", "first slide"]),
-      cmdRow("Slide terakhir", "", ["slide terakhir", "last slide"])
+      cmdRow(t("action.next"), "→", ["next", "lanjut", "lanjutkan", "slide berikutnya", "slide selanjutnya"]),
+      cmdRow(t("action.prev"), "←", ["back", "balik", "previous", "prev", "slide sebelumnya"]),
+      cmdRow(t("action.undo"), "↶", ["batal", "batalkan", "undo", "salah slide"]),
+      cmdRow(t("cmdGoto"), "N ⏎", ["slide 3", "slide tiga", "slide dua belas", "slide kedua", "third slide"]),
+      cmdRow(t("cmdFirst"), "", ["slide pertama", "first slide"]),
+      cmdRow(t("action.last"), "", ["slide terakhir", "last slide"])
     );
     list.append(navGroup);
 
     // 2. Profile shortcuts group
     const shortcuts = p.shortcuts || {};
     if (Object.keys(shortcuts).length) {
-      const scGroup = makeGroup(`Pintasan ${p.label}`);
+      const scGroup = makeGroup(t("groupShortcuts", { name: p.label }));
       for (const [id, sc] of Object.entries(shortcuts)) {
-        scGroup.append(cmdRowToggle(sc.label, sc.key.toUpperCase(), sc.triggers, id, sc.enabled));
+        scGroup.append(cmdRowToggle(getShortcutLabel(id), sc.key.toUpperCase(), sc.triggers, id, sc.enabled));
       }
       list.append(scGroup);
     }
 
     // 3. Control commands
-    const ctrlGroup = makeGroup("Kontrol Pendengaran");
+    const ctrlGroup = makeGroup(t("groupControl"));
     ctrlGroup.append(
-      cmdRow("Jeda mendengarkan", "Pause", ["stop", "berhenti"]),
-      cmdRow("Dengarkan lagi", "Resume", ["mulai"])
+      cmdRow(t("action.pause"), "", ["stop", "berhenti"]),
+      cmdRow(t("action.resume"), "", ["mulai"])
     );
     const tip = document.createElement("p");
     tip.className = "cmd-tip";
-    tip.textContent = 'Ucapkan perintahnya saja, tanpa kalimat lain. Boleh ditambah "oke", "tolong" atau "ke", misalnya "tolong ke slide tiga".';
+    tip.textContent = t("cmdTip");
     list.append(ctrlGroup, tip);
 
     // Build Drawer shortcuts list
@@ -2107,7 +2511,7 @@ function cmdRowToggle(name, keyLabel, trigger, shortcutId, enabled) {
 
   const toggle = document.createElement("label");
   toggle.className = "toggle";
-  toggle.title = enabled ? "Nonaktifkan pintasan ini" : "Aktifkan pintasan ini";
+  toggle.title = t(enabled ? "turnOff" : "turnOn");
 
   const input = document.createElement("input");
   input.type = "checkbox";
@@ -2127,7 +2531,7 @@ function buildDrawerShortcuts(shortcuts) {
   container.replaceChildren();
 
   for (const [id, sc] of Object.entries(shortcuts)) {
-    container.append(cmdRowToggle(sc.label, sc.key.toUpperCase(), sc.triggers, id, sc.enabled));
+    container.append(cmdRowToggle(getShortcutLabel(id), sc.key.toUpperCase(), sc.triggers, id, sc.enabled));
   }
 }
 
@@ -2158,7 +2562,7 @@ function showProfile(profile) {
   const name = opt.querySelector(".profile-option-name").textContent;
   $("profileTriggerLogo").src = opt.querySelector(".app-logo").getAttribute("src");
   $("profileTriggerLabel").textContent = name;
-  profileTrigger.setAttribute("aria-label", `Aplikasi presentasi: ${name}`);
+  profileTrigger.setAttribute("aria-label", `${t("presApp")}: ${name}`);
   profileOptions.forEach(o => o.setAttribute("aria-selected", String(o === opt)));
 }
 
@@ -2248,7 +2652,7 @@ function applyWakeWord(on, reload = true) {
   });
   // no command yet: the hint under the wave gets the prefix as well
   if (!$("lastCmd").textContent && !$("lastCmdLine").classList.contains("warn")) {
-    $("lastCmdInfo").textContent = cmdHint();
+    setLive($("lastCmdInfo"), cmdHint);
   }
   if (reload) loadCheatSheet();
 }
@@ -2261,9 +2665,7 @@ $("wakeWordToggle").addEventListener("change", async (e) => {
     restartCheck();
   } catch (err) {
     e.target.checked = wakeWord;  // not saved: show the value that is really in use
-    notice(["idle", "stopped"].includes(state)
-      ? "Kata pemicu gagal disimpan: " + err.message
-      : "Kata pemicu tidak bisa diubah saat sesi berjalan. Akhiri sesi dulu, lalu coba lagi.");
+    notice(["idle", "stopped"].includes(state) ? t("wakeSaveFailed") + err.message : t("wakeLock"));
   }
 });
 
@@ -2317,18 +2719,8 @@ document.querySelectorAll('input[name="jumpModeRadio"]').forEach(radio => {
 // --- Mic checker ("Mikrofon" in the "Sesi baru" card) ---
 // The session records from the SAVED device_name, the check from the name it is given: every
 // check first saves the selected name, so the two can never use different mics.
-const MIC_VERDICTS = {
-  calibrating: "Mengukur kebisingan…",
-  silent: "Coba bicara",
-  quiet: "Terlalu pelan, dekatkan mikrofon",
-  good: "Bagus",
-  no_signal: "Tidak ada sinyal"
-};
-// exact zeros from the mic: the OS gives NEX no mic access (not a quiet room); too long for the
-// verdict column, so it is shown in full on the line below
-const MIC_NO_SIGNAL_HINT = "Tidak ada sinyal sama sekali: izinkan akses mikrofon untuk NEX "
-  + "(macOS: Pengaturan Sistem › Privasi & Keamanan › Mikrofon; Windows: Privasi › Mikrofon), lalu cek lagi.";
-const MIC_ACTIONS = { last: "Slide terakhir", pause: "Jeda pendengaran", resume: "Lanjutkan pendengaran" };
+// verdicts: "verdict.<name>" in I18N. Exact zeros from the mic (no_signal) mean the OS gives NEX no
+// mic access (not a quiet room); the hint is too long for the verdict column, so it goes on the line below
 let micCheckRunning = false;  // tracked from POST answers and mic_check events (the ws does not replay it)
 let micTesting = false;
 let micBusy = false;  // a save/start/stop/refresh request is in flight
@@ -2336,14 +2728,14 @@ let micSaved = "";  // the device_name the server has saved ("" = system default
 
 function micActionLabel(action) {
   const [kind, arg] = action.split(/:(.*)/);
-  if (kind === "goto") return `${ACTIONS.goto} ${arg}`;
+  if (kind === "goto") return `${t("action.goto")} ${arg}`;
   if (kind === "shortcut") return getShortcutLabel(arg);
-  return ACTIONS[kind] || MIC_ACTIONS[kind] || action;
+  return I18N.id[`action.${kind}`] ? t(`action.${kind}`) : action;
 }
 
 function renderMicControls() {
   $("micSelect").disabled = $("micRefresh").disabled = $("micCheckBtn").disabled = micBusy;
-  $("micCheckBtn").textContent = micCheckRunning ? "Stop" : "Cek mikrofon";
+  $("micCheckBtn").textContent = t(micCheckRunning ? "stopCheck" : "checkMic");
   $("micTestBtn").disabled = micBusy || !micCheckRunning || micTesting;
 }
 
@@ -2352,11 +2744,12 @@ function showMicLevel(rms, verdict) {
   $("micMeter").querySelector(".mic-meter-fill").style.width = `${pct}%`;
   $("micMeter").setAttribute("aria-valuenow", pct);
   $("micMeter").dataset.verdict = $("micVerdict").dataset.verdict = verdict;
-  setText($("micVerdict"), MIC_VERDICTS[verdict] || "");  // aria-live: only announce changes
+  // aria-live: only announce changes
+  setLive($("micVerdict"), () => verdict === "idle" ? t("notChecked") : I18N.id[`verdict.${verdict}`] ? t(`verdict.${verdict}`) : "");
   if (!micTesting) {  // a running test (or its result) owns the line below
     const line = $("micTestResult").textContent;
-    if (verdict === "no_signal" && !line) showMicTestResult(MIC_NO_SIGNAL_HINT, "warn");
-    else if (verdict !== "no_signal" && line === MIC_NO_SIGNAL_HINT) showMicTestResult("");
+    if (verdict === "no_signal" && !line) showMicTestResult(() => t("micNoSignal"), "warn");
+    else if (verdict !== "no_signal" && line === t("micNoSignal")) showMicTestResult("");
   }
 }
 
@@ -2369,7 +2762,6 @@ function setCheckRunning(on) {
   if (!on) {  // reset the checker: meter empty, no verdict, no test
     micTesting = false;
     showMicLevel(0, "idle");
-    setText($("micVerdict"), "Belum dicek");
     showMicTestResult("");
   } else if ($("micVerdict").dataset.verdict === "idle") {
     showMicLevel(0, "calibrating");
@@ -2377,34 +2769,36 @@ function setCheckRunning(on) {
   renderMicControls();
 }
 
+// text: a string, or a function that gives it (so it follows a language change)
 function showMicTestResult(text, tone = "") {
-  setText($("micTestResult"), text);  // aria-live too
+  setLive($("micTestResult"), typeof text === "function" ? text : () => text);  // aria-live too
   $("micTestResult").className = `mic-test-result${tone ? " " + tone : ""}`;
 }
 
 function showMicTest(ev) {
   micTesting = ev.stage !== "result";
   renderMicControls();
-  if (ev.stage === "loading") showMicTestResult("Memuat model…");
-  else if (ev.stage === "calibrating") showMicTestResult("Diam sebentar…");
-  else if (ev.stage === "listening") showMicTestResult(`Ucapkan "${wakeText("lanjut")}"`);
-  else if (ev.error) showMicTestResult("Model gagal dimuat: " + ev.error, "warn");
-  else if (ev.reason === "no_signal") showMicTestResult(MIC_NO_SIGNAL_HINT, "warn");
-  else if (ev.reason === "unrecognized") showMicTestResult("Suara terdengar, tapi tidak ada kata yang dikenali", "warn");
-  else if (!ev.text) showMicTestResult("Tidak ada suara terdengar", "warn");
-  else if (ev.ok && ev.action) showMicTestResult(`"${ev.text}" → ${micActionLabel(ev.action)}\u00a0✓`, "ok");
-  else showMicTestResult(`"${ev.text}" · Tidak dikenali sebagai perintah`, "warn");
+  if (ev.stage === "loading") showMicTestResult(() => t("loadingModel"));
+  else if (ev.stage === "calibrating") showMicTestResult(() => t("stayQuiet"));
+  else if (ev.stage === "listening") showMicTestResult(() => t("sayCmd", { cmd: wakeText(t("testCmd")) }));
+  else if (ev.error) showMicTestResult(() => t("modelFailed") + ev.error, "warn");
+  else if (ev.reason === "no_signal") showMicTestResult(() => t("micNoSignal"), "warn");
+  else if (ev.reason === "unrecognized") showMicTestResult(() => t("unrecognized"), "warn");
+  else if (!ev.text) showMicTestResult(() => t("noSpeech"), "warn");
+  else if (ev.ok && ev.action) showMicTestResult(() => `"${ev.text}" → ${micActionLabel(ev.action)}\u00a0✓`, "ok");
+  else showMicTestResult(() => `"${ev.text}" · ${t("notCommand")}`, "warn");
 }
 
 function renderMicList(data) {
+  micList = data;
   const sel = $("micSelect");
-  const opts = [new Option("Bawaan sistem", "")];
+  const opts = [new Option(t("systemDefault"), "")];
   for (const m of data.microphones || []) {
-    opts.push(new Option(m.default ? `${m.name} (bawaan sistem)` : m.name, m.name));
+    opts.push(new Option(m.default ? `${m.name} ${t("systemDefaultSuffix")}` : m.name, m.name));
   }
   if (data.selected && !opts.some(o => o.value === data.selected)) {
-    // the saved mic: "(tidak terhubung)" when it is not plugged in (or the list could not be read)
-    opts.push(new Option(data.selected_missing ? `${data.selected} (tidak terhubung)` : data.selected, data.selected));
+    // the saved mic: "(not connected)" when it is not plugged in (or the list could not be read)
+    opts.push(new Option(data.selected_missing ? `${data.selected} ${t("notConnected")}` : data.selected, data.selected));
   }
   sel.replaceChildren(...opts);
   micSaved = data.selected || "";
@@ -2463,7 +2857,7 @@ function startCheck() {
       }
       throw e;
     }
-    if (r.error) notice("Masalah mikrofon: " + r.error);
+    if (r.error) notice(() => t("micProblem") + serverText(r.error));
     else if (r.state === "running") clearMicNotice();
     setCheckRunning(r.state === "running");
     if (document.hidden) leavePage();  // the page was left while the mic opened
@@ -2479,7 +2873,7 @@ function stopCheck() {
 }
 
 function clearMicNotice() {
-  if ($("notice").textContent.startsWith("Masalah mikrofon")) notice("");
+  if ($("notice").textContent.startsWith(t("micProblem"))) notice("");
 }
 
 function stopCheckBeacon() {
@@ -2503,14 +2897,14 @@ $("micRefresh").addEventListener("click", () => micRequest(async () => {
 $("micTestBtn").addEventListener("click", () => run(async () => {
   micTesting = true;
   renderMicControls();
-  showMicTestResult("Memuat model…");
+  showMicTestResult(() => t("loadingModel"));
   try {
     await api("/api/mic/check/test", {});
   } catch (e) {
     micTesting = false;
     showMicTestResult("");
     // 409 "Cek mikrofon belum berjalan": the check already ended (a missed event), so reset it
-    if (/belum berjalan/.test(e.message)) setCheckRunning(false);
+    if (/belum berjalan/.test(e.raw || "")) setCheckRunning(false);
     else renderMicControls();
     throw e;
   }
@@ -2533,24 +2927,25 @@ $("start").onclick = () => run(async () => {
   slidesTotal = null;
   sessionMic = "";
   micMissingNote = "";
+  currentSlide = null;
   $("slide").textContent = "";
-  showLastCmd("", cmdHint());
+  showLastCmd("", cmdHint);
   updateEmptyState();
 
   setState("starting");
-  notice("Memuat model pengenal suara… (pertama kali bisa sekitar 15 detik)");
+  notice(() => t("noticeLoading"));
 
   const total = parseInt($("total").value, 10);
   try {
     const info = await api("/api/session/start", {
-      title: $("title").value || "Sesi",
+      title: $("title").value || t("session"),
       slides_total: total > 0 ? total : null
     });
     startedAt = Date.now();
     setCheckRunning(false);  // the server stopped any running check before opening the mic
     sessionMic = info.mic || "";
     if (info.mic_missing) {
-      micMissingNote = `Mikrofon "${info.mic_missing}" tidak terhubung, memakai bawaan sistem.`;
+      micMissingNote = info.mic_missing;
       stateNotice(state);
     }
     showSlide(info.slide, info.slides_total);
@@ -2573,14 +2968,22 @@ $("undo").onclick = () => run(() => api("/api/session/action", { action: "undo" 
 
 async function showSummary(id) {
   const s = await (await fetch(`/api/sessions/${id}`)).json();
+  renderSummary(s);
+  if (!["idle", "stopped"].includes(state)) return;  // a new session already started
+  $("summary").hidden = false;
+  updateSessionArea();
+}
+
+function renderSummary(s) {
+  lastSummary = s;
   const f = (x, unit = " s") => x == null ? "–" : x.toFixed(2) + unit;
   const rows = [
-    ["Durasi", f(s.duration_s)],
-    ["Perintah suara", s.voice_commands],
-    ["Perintah tombol", s.manual_commands],
-    ["Latensi P50", f(s.latency_p50)],
-    ["Latensi P95", f(s.latency_p95)],
-    ["Real-time factor", f(s.rtf, "")]
+    [t("sum.duration"), f(s.duration_s)],
+    [t("sum.voice"), s.voice_commands],
+    [t("sum.manual"), s.manual_commands],
+    [t("sum.p50"), f(s.latency_p50)],
+    [t("sum.p95"), f(s.latency_p95)],
+    [t("sum.rtf"), f(s.rtf, "")]
   ];
   $("summaryList").replaceChildren(...rows.map(([k, v]) => {
     const item = document.createElement("div");
@@ -2591,9 +2994,6 @@ async function showSummary(id) {
     item.append(dt, dd);
     return item;
   }));
-  if (!["idle", "stopped"].includes(state)) return;  // a new session already started
-  $("summary").hidden = false;
-  updateSessionArea();
 }
 
 // "Ubah judul & slide": back from the summary to the setup card
@@ -2607,11 +3007,11 @@ $("editSessionBtn").onclick = () => {
 // comes first; Input Monitoring (following the presenter's own keys) only matters once NEX can press keys.
 const PERMISSIONS = {
   accessibility: {
-    text: "NEX belum bisa menekan tombol slide. Izinkan NEX di Pengaturan Sistem › Privasi & Keamanan › Aksesibilitas.",
+    text: "permAccessibility",
     open: "/api/permissions/accessibility/open",
   },
   input_monitoring: {
-    text: "NEX belum bisa mengikuti tombol slide yang kamu tekan sendiri, jadi nomor slide bisa meleset. Izinkan NEX di Pengaturan Sistem › Privasi & Keamanan › Pemantauan Input.",
+    text: "permInputMonitoring",
     open: "/api/permissions/input-monitoring/open",
   },
 };
@@ -2623,9 +3023,8 @@ async function checkAccessibility() {
     missingPermission = ["accessibility", "input_monitoring"].find((k) => st[k] === false) || null;
     $("axBanner").hidden = !missingPermission;
     if (missingPermission) {
-      $("axText").textContent = askedPermissions.has(missingPermission)
-        ? "Sudah diizinkan? Tutup NEX lalu buka lagi agar izinnya terbaca."
-        : PERMISSIONS[missingPermission].text;
+      $("axText").textContent = t(askedPermissions.has(missingPermission)
+        ? "permAsked" : PERMISSIONS[missingPermission].text);
     }
   } catch (e) {
     console.warn("permission check failed:", e);
@@ -2642,6 +3041,7 @@ window.addEventListener("focus", checkAccessibility);
 (async () => {
   try {
     const st = await (await fetch("/api/status")).json();
+    if ((st.settings || {}).ui_language === "en") applyLang("en");
     if (st.dry_run) $("dryrun").hidden = false;
     currentProfile = st.profile || "powerpoint";
     showProfile(currentProfile);

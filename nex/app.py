@@ -62,6 +62,7 @@ class SettingsIn(BaseModel):
     profile: Optional[Literal["canva", "powerpoint", "google_slides"]] = None
     disabled_shortcuts: Optional[list[str]] = None
     wake_word: Optional[bool] = None  # only "NEX <command>" counts
+    ui_language: Optional[Literal["id", "en"]] = None  # language of the app's own text, not of speech
 
 
 class ProfileIn(BaseModel):
@@ -428,9 +429,11 @@ def get_settings():
 
 @app.put("/api/settings")
 def put_settings(s: SettingsIn):
-    if app.state.engine and app.state.engine.state != "stopped":
+    values = s.model_dump(exclude_none=True)
+    # the UI language changes no part of a running session, so it may change during one
+    if app.state.engine and app.state.engine.state != "stopped" and set(values) - {"ui_language"}:
         raise HTTPException(409, "Stop the session before changing settings")
-    return app.state.db.save_settings(s.model_dump(exclude_none=True))
+    return app.state.db.save_settings(values)
 
 
 def _404(what):
