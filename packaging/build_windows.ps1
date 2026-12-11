@@ -16,7 +16,9 @@ Set-StrictMode -Version Latest
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
-$LimitMB = 170
+# Higher than the Mac limit (170 MB): on Windows ctranslate2.dll alone is 65 MB (its CUDA kernels are built in),
+# and the app carries .NET (pythonnet) and the WebView2 DLLs. The first real build was 223 MB.
+$LimitMB = 240
 $Dist = Join-Path $Root 'dist\NEX'
 $Exe = Join-Path $Dist 'NEX.exe'
 
@@ -110,6 +112,9 @@ Write-Host 'smoke: ok'
 Step '8/9 Size'
 $bytes = (Get-ChildItem -Path $Dist -Recurse -File | Measure-Object -Property Length -Sum).Sum
 $sizeMB = [math]::Ceiling($bytes / 1MB)
+Write-Host 'Largest files:'
+Get-ChildItem -Path $Dist -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 |
+    ForEach-Object { Write-Host ('{0,6:N1} MB  {1}' -f ($_.Length / 1MB), $_.FullName.Substring($Dist.Length + 1)) }
 if ($sizeMB -gt $LimitMB) { Die "$Dist is $sizeMB MB, over the $LimitMB MB limit" }
 Write-Host "$sizeMB MB <= $LimitMB MB: ok"
 

@@ -289,3 +289,5 @@ Rulings made during implementation that differ from, or make precise, the design
    Python library), currently **11.0**; the build fails if `Info.plist` doesn't match. Only macOS 26 has been tested.
 3. **Accessibility prompt.** macOS's own Accessibility prompt is requested only in the frozen (packaged) app, once
    (marker file in app data); running from source never triggers it.
+4. **Size limits.** `NEX.app` stays at 170 MB (140 MB built). Windows is 240 MB: the first real build was 223 MB,
+   because `ctranslate2.dll` alone is 65 MB on Windows (CUDA kernels built in), plus .NET and the WebView2 DLLs.
