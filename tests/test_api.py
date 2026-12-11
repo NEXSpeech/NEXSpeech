@@ -671,6 +671,21 @@ def test_open_accessibility_settings_endpoint(monkeypatch):
     assert calls == [1]
 
 
+def test_status_reports_input_monitoring(monkeypatch):
+    monkeypatch.setattr("nex.permissions.input_monitoring_status", lambda: False)
+    with TestClient(app) as c:
+        s = c.get("/api/status").json()
+    assert s["input_monitoring"] is False
+
+
+def test_open_input_monitoring_settings_endpoint(monkeypatch):
+    calls = []
+    monkeypatch.setattr("nex.permissions.open_input_monitoring_settings", lambda: calls.append(1))
+    r = TestClient(app).post("/api/permissions/input-monitoring/open")
+    assert r.status_code == 204
+    assert calls == [1]
+
+
 def test_presenter_keys_keep_slide_count_in_sync():
     """Arrow/clicker keys the presenter presses move NEX's count without NEX pressing anything."""
     with TestClient(app) as c:

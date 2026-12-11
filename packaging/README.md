@@ -103,10 +103,12 @@ These need Finder and real permission prompts, so they aren't scripted:
 
 1. **Install:** open the dmg, drag NEX to Applications, open it, and go through System Settings → Privacy & Security →
    **Open Anyway**. The microphone prompt shows the Indonesian text and the Accessibility banner appears. After
-   allowing Accessibility and reopening, a real PowerPoint or Google Slides session changes slides. With Wi-Fi off,
-   NEX still starts and loads `tiny` quickly.
+   allowing Accessibility and reopening, starting a session brings up macOS's Input Monitoring dialog (or, after a
+   Deny, NEX's Input Monitoring banner). After allowing it and reopening, a real PowerPoint or Google Slides session
+   changes slides by voice, and pressing the arrow keys yourself moves NEX's slide count too. With Wi-Fi off, NEX
+   still starts and loads `tiny` quickly.
 2. **Update:** bump `__version__` (e.g. `0.3.0` → `0.3.1`), rebuild, install over the old app, and check that
-   Microphone and Accessibility are still granted without re-adding NEX. Then set `__version__` back.
+   Microphone, Accessibility and Input Monitoring are still granted without re-adding NEX. Then set `__version__` back.
 
 ### Do permissions survive an update?
 

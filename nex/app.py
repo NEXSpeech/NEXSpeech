@@ -177,12 +177,18 @@ def status():
             "settings": settings,
             "dry_run": keys.DRY_RUN,
             "accessibility": permissions.accessibility_status(),
+            "input_monitoring": permissions.input_monitoring_status(),
             "profile": settings.get("profile", "powerpoint")}
 
 
 @app.post("/api/permissions/accessibility/open", status_code=204)
 def open_accessibility():
     permissions.open_accessibility_settings()
+
+
+@app.post("/api/permissions/input-monitoring/open", status_code=204)
+def open_input_monitoring():
+    permissions.open_input_monitoring_settings()
 
 
 # --- profile -----------------------------------------------------------------

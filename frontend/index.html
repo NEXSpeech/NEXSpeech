@@ -322,7 +322,7 @@
     font-size: 11px;
   }
 
-  /* Accessibility banner (macOS) */
+  /* Permission banner (macOS): Accessibility, then Input Monitoring */
   #axBanner {
     margin: 0;
     padding: 10px 24px;
@@ -2576,23 +2576,38 @@ $("editSessionBtn").onclick = () => {
   $("title").focus();
 }
 
-// macOS Accessibility banner: pynput does nothing until the app is allowed
-let axAsked = false;
+// macOS permission banner: pynput does nothing until the app is allowed. Accessibility (pressing slide keys)
+// comes first; Input Monitoring (following the presenter's own keys) only matters once NEX can press keys.
+const PERMISSIONS = {
+  accessibility: {
+    text: "NEX belum bisa menekan tombol slide. Izinkan NEX di Pengaturan Sistem › Privasi & Keamanan › Aksesibilitas.",
+    open: "/api/permissions/accessibility/open",
+  },
+  input_monitoring: {
+    text: "NEX belum bisa mengikuti tombol slide yang kamu tekan sendiri, jadi nomor slide bisa meleset. Izinkan NEX di Pengaturan Sistem › Privasi & Keamanan › Pemantauan Input.",
+    open: "/api/permissions/input-monitoring/open",
+  },
+};
+let missingPermission = null;
+const askedPermissions = new Set();
 async function checkAccessibility() {
   try {
     const st = await (await fetch("/api/status")).json();
-    const missing = st.accessibility === false;
-    $("axBanner").hidden = !missing;
-    if (missing && axAsked) {
-      $("axText").textContent = "Sudah diizinkan? Tutup NEX lalu buka lagi agar izinnya terbaca.";
+    missingPermission = ["accessibility", "input_monitoring"].find((k) => st[k] === false) || null;
+    $("axBanner").hidden = !missingPermission;
+    if (missingPermission) {
+      $("axText").textContent = askedPermissions.has(missingPermission)
+        ? "Sudah diizinkan? Tutup NEX lalu buka lagi agar izinnya terbaca."
+        : PERMISSIONS[missingPermission].text;
     }
   } catch (e) {
-    console.warn("accessibility check failed:", e);
+    console.warn("permission check failed:", e);
   }
 }
 $("axOpen").addEventListener("click", async () => {
-  axAsked = true;
-  try { await fetch("/api/permissions/accessibility/open", { method: "POST" }); } catch (e) {}
+  if (!missingPermission) return;
+  askedPermissions.add(missingPermission);
+  try { await fetch(PERMISSIONS[missingPermission].open, { method: "POST" }); } catch (e) {}
 });
 window.addEventListener("focus", checkAccessibility);
 

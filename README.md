@@ -25,7 +25,8 @@ NEX is also a desktop app: no Python or terminal needed. Pick your system below.
 4. Allow the **Microphone** prompt.
 5. On the first launch macOS also shows its own Accessibility dialog ("NEX" would like to control this computer using accessibility features), before the banner in NEX's window. Click **Open System Settings** there and allow NEX, or **Deny** and use the banner in step 6.
 6. NEX shows a banner "NEX belum bisa menekan tombol slide…". Click **Buka Pengaturan**, allow NEX under **Accessibility**, then quit and reopen NEX.
-7. If macOS says the app is damaged, run this once in Terminal, then open it again:
+7. NEX also follows the slide keys you press yourself (arrows, Page Up/Down, a clicker), so its slide count stays right. On Mac that needs **Input Monitoring**: macOS asks the first time you start a session, and if it isn't allowed NEX shows a banner "NEX belum bisa mengikuti tombol slide…". Click **Buka Pengaturan**, allow NEX under **Input Monitoring**, then quit and reopen NEX. Without it, voice commands still work, but the slide count can drift when you change slides by hand.
+8. If macOS says the app is damaged, run this once in Terminal, then open it again:
    ```bash
    xattr -dr com.apple.quarantine /Applications/NEX.app
    ```
@@ -40,7 +41,7 @@ NEX is also a desktop app: no Python or terminal needed. Pick your system below.
 ### Good to know
 - NEX works offline from the first launch with the built-in `tiny` model. Other model sizes need internet once to download.
 - Your data lives in `~/Library/Application Support/NEX/` (Mac) or `%APPDATA%\NEX\` (Windows).
-- After installing a newer version on Mac, if NEX can't press keys, remove NEX from Accessibility and add it again.
+- After installing a newer version on Mac, if NEX can't press keys or follow your own slide keys, remove NEX from Accessibility (or Input Monitoring) and add it again.
 
 ## Test it yourself: step by step
 It takes about 15 minutes. You test in 3 stages: in the terminal first, then on the web page, then with real slides.
@@ -73,7 +74,7 @@ pip install -r requirements-dev.txt
 ```
 - If Windows says "running scripts is disabled", run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
 - Every new terminal needs the `activate` line again before the commands below.
-- **Mac only:** in System Settings → Privacy & Security, give your Terminal app **Microphone** and **Accessibility** permission. Without them NEX can't hear you or press keys.
+- **Mac only:** in System Settings → Privacy & Security, give your Terminal app **Microphone**, **Accessibility** and **Input Monitoring** permission. Without them NEX can't hear you, press keys, or follow the slide keys you press yourself.
 
 ### Step 3: Check the install
 ```bash
@@ -153,6 +154,7 @@ These notes are for the team's own testing. The report's experiments and user te
 ### If something goes wrong
 - **Nothing happens when you talk:** the wrong mic is selected (Step 4), or there was noise during the quiet start. Restart and stay quiet until `Listening`.
 - **Text appears but the slide doesn't move:** dry-run mode is still on (open a new terminal), the slideshow isn't the window in front, or on Mac the Accessibility permission is missing.
+- **NEX's slide number is wrong after you change slides by hand:** on Mac the Input Monitoring permission is missing, so NEX can't follow the keys you press yourself.
 - **"Address already in use":** another NEX server is still running. Close that terminal.
 - **`pip install` fails:** check that your Python version is 3.10–3.12.
 - **Very slow:** use `--model tiny` (the default) and close other heavy apps.
