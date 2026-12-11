@@ -867,7 +867,7 @@
     position: relative;
   }
   .cmd-group {
-    margin-bottom: 14px;
+    margin-bottom: 24px;
   }
   .cmd-group:last-child {
     margin-bottom: 0;
@@ -878,7 +878,7 @@
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -887,7 +887,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 0;
+    padding: 12px 0;
     border-bottom: 1px solid var(--border);
     font-size: 13px;
     gap: 10px;
@@ -917,9 +917,26 @@
     color: var(--muted);
   }
   .cmd-trigger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .cmd-phrase {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+  .cmd-tip {
+    font-size: 12px;
     color: var(--muted);
-    font-size: 11px;
-    margin-top: 2px;
+    line-height: 1.5;
+    margin-top: 4px;
   }
 
   /* Toggle Switch */
@@ -2006,11 +2023,12 @@ async function loadCheatSheet() {
     // 1. Navigation group
     const navGroup = makeGroup("Navigasi Utama");
     navGroup.append(
-      cmdRow("Berikutnya", "→", "next, lanjut, slide berikutnya"),
-      cmdRow("Mundur", "←", "back, balik, slide sebelumnya"),
-      cmdRow("Batalkan", "↶", "batal, batalkan, undo, salah slide"),
-      cmdRow("Loncat ke Slide", "N ⏎", "slide [nomor], slide dua belas"),
-      cmdRow("Awal / Akhir", "Awal/Akhir", "slide pertama, slide terakhir")
+      cmdRow("Slide berikutnya", "→", ["next", "lanjut", "lanjutkan", "slide berikutnya", "slide selanjutnya"]),
+      cmdRow("Slide sebelumnya", "←", ["back", "balik", "previous", "prev", "slide sebelumnya"]),
+      cmdRow("Batalkan perpindahan", "↶", ["batal", "batalkan", "undo", "salah slide"]),
+      cmdRow("Loncat ke slide", "N ⏎", ["slide 3", "slide tiga", "slide dua belas", "slide kedua", "third slide"]),
+      cmdRow("Slide pertama", "", ["slide pertama", "first slide"]),
+      cmdRow("Slide terakhir", "", ["slide terakhir", "last slide"])
     );
     list.append(navGroup);
 
@@ -2019,7 +2037,7 @@ async function loadCheatSheet() {
     if (Object.keys(shortcuts).length) {
       const scGroup = makeGroup(`Pintasan ${p.label}`);
       for (const [id, sc] of Object.entries(shortcuts)) {
-        scGroup.append(cmdRowToggle(sc.label, sc.key.toUpperCase(), sc.triggers.join(" / "), id, sc.enabled));
+        scGroup.append(cmdRowToggle(sc.label, sc.key.toUpperCase(), sc.triggers, id, sc.enabled));
       }
       list.append(scGroup);
     }
@@ -2027,10 +2045,13 @@ async function loadCheatSheet() {
     // 3. Control commands
     const ctrlGroup = makeGroup("Kontrol Pendengaran");
     ctrlGroup.append(
-      cmdRow("Jeda", "Pause", "stop, berhenti"),
-      cmdRow("Lanjutkan", "Resume", "mulai")
+      cmdRow("Jeda mendengarkan", "Pause", ["stop", "berhenti"]),
+      cmdRow("Dengarkan lagi", "Resume", ["mulai"])
     );
-    list.append(ctrlGroup);
+    const tip = document.createElement("p");
+    tip.className = "cmd-tip";
+    tip.textContent = 'Ucapkan perintahnya saja, tanpa kalimat lain. Boleh ditambah "oke", "tolong" atau "ke", misalnya "tolong ke slide tiga".';
+    list.append(ctrlGroup, tip);
 
     // Build Drawer shortcuts list
     buildDrawerShortcuts(shortcuts);
@@ -2066,9 +2087,15 @@ function cmdRow(name, keyLabel, trigger) {
     n.append(k);
   }
 
+  // each phrase you can say gets its own chip: "next"  "lanjut"  ...
   const t = document.createElement("div");
   t.className = "cmd-trigger";
-  t.textContent = wakeText(trigger);
+  for (const phrase of trigger) {
+    const c = document.createElement("span");
+    c.className = "cmd-phrase";
+    c.textContent = `"${wakeText(phrase)}"`;
+    t.append(c);
+  }
 
   left.append(n, t);
   row.append(left);
@@ -2100,7 +2127,7 @@ function buildDrawerShortcuts(shortcuts) {
   container.replaceChildren();
 
   for (const [id, sc] of Object.entries(shortcuts)) {
-    container.append(cmdRowToggle(sc.label, sc.key.toUpperCase(), sc.triggers.join(" / "), id, sc.enabled));
+    container.append(cmdRowToggle(sc.label, sc.key.toUpperCase(), sc.triggers, id, sc.enabled));
   }
 }
 
