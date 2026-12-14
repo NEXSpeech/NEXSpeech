@@ -28,7 +28,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import IO, Optional
 
-from . import paths, security
+from . import keys, paths, security
 from .permissions import ax_trusted
 
 log = logging.getLogger("nex.desktop")
@@ -338,6 +338,11 @@ def main(argv: Optional[list] = None) -> None:
             sys.exit("smoke: FAIL: the smoke folder is locked")
         _show_message(ALREADY_OPEN)
         return
+
+    try:  # macOS 26: pynput must read the keyboard layout here, on the main thread (see keys.py)
+        keys.prepare_main_thread()
+    except Exception:  # NEX still runs; the first key press or listener start may then fail on its own
+        log.exception("could not read the keyboard layout")
 
     server = thread = None
     code = 1

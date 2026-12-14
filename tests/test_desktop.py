@@ -258,3 +258,35 @@ def test_require_edge_webview2_is_a_no_op_off_windows(monkeypatch):
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setitem(sys.modules, "webview.platforms.winforms", None)  # would raise ImportError if imported
     desktop._require_edge_webview2()
+
+
+def test_main_reads_keyboard_layout_on_main_thread_before_the_server(monkeypatch, isolated_main):
+    # macOS 26 kills the app when pynput reads the keyboard layout off the main thread (keys.py)
+    order = []
+    monkeypatch.setattr(desktop.keys, "prepare_main_thread",
+                        lambda: order.append(("layout", threading.current_thread())))
+    server = _FakeServer()
+
+    def make_server(app, port):
+        order.append(("server", None))
+        return server
+
+    monkeypatch.setattr(desktop, "_make_server", make_server)
+    monkeypatch.setattr(desktop, "wait_for_server", lambda url, timeout: True)
+    monkeypatch.setitem(sys.modules, "webview", _fake_webview(lambda **kw: None))
+    with pytest.raises(_Exited):
+        desktop.main([])
+    assert order == [("layout", threading.main_thread()), ("server", None)]
+
+
+def test_main_starts_even_if_keyboard_layout_read_fails(monkeypatch, isolated_main):
+    def boom():
+        raise OSError("no keyboard layout")
+
+    monkeypatch.setattr(desktop.keys, "prepare_main_thread", boom)
+    monkeypatch.setattr(desktop, "_make_server", lambda app, port: _FakeServer())
+    monkeypatch.setattr(desktop, "wait_for_server", lambda url, timeout: True)
+    monkeypatch.setitem(sys.modules, "webview", _fake_webview(lambda **kw: None))
+    with pytest.raises(_Exited) as ei:
+        desktop.main([])
+    assert ei.value.code == 0 and isolated_main.alerts == []

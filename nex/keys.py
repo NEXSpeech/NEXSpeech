@@ -1,10 +1,38 @@
 """Press slide keys in the focused presentation app (PowerPoint, Google Slides, Canva)."""
 import os
+import sys
 
 from .profiles import PROFILES, DEFAULT_PROFILE
 
 DRY_RUN = os.environ.get("NEX_DRY_RUN") == "1"  # log actions without pressing keys (tests, demos)
 _kb = None
+
+
+def prepare_main_thread():
+    """Call once on the main thread, before any session starts (the desktop app does).
+
+    pynput reads the keyboard layout (TISCopyCurrentKeyboardInputSource, TISGetInputSourceProperty)
+    on its own threads: Listener._run when keys.watch starts, and Controller() on the first key press.
+    With NEX's window open, macOS 26 only allows that on the main thread and kills the app otherwise
+    (SIGTRAP in TSMGetInputSourceProperty). So read the layout here, once, and let pynput reuse it. A
+    keyboard layout switched while NEX runs is picked up on the next start; arrows, Page Up/Down and
+    Enter don't depend on it."""
+    if DRY_RUN or sys.platform != "darwin":
+        return
+    import contextlib
+
+    from pynput._util import darwin as util
+    from pynput.keyboard import _darwin as kb
+
+    with util.keycode_context() as layout:
+        pass
+
+    @contextlib.contextmanager
+    def cached_layout():
+        yield layout
+
+    util.keycode_context = cached_layout  # used by get_unicode_to_keycode_map (Controller)
+    kb.keycode_context = cached_layout  # imported by name into the listener module
 
 
 def _keyboard():

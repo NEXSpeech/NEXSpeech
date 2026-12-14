@@ -2,6 +2,8 @@
 import sys
 import types
 
+import pytest
+
 from nex import keys
 
 
@@ -66,3 +68,48 @@ def test_keys_nex_pressed_itself_are_ignored(monkeypatch):
 def test_no_listener_in_dry_run(monkeypatch):
     monkeypatch.setattr(keys, "DRY_RUN", True)
     assert keys.watch(lambda m: None) is None
+
+
+# --- macOS: keyboard layout read on the main thread -----------------------------------------
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="pynput's macOS backend")
+def test_keyboard_layout_is_read_once_on_the_main_thread(monkeypatch):
+    # macOS 26 kills the app (SIGTRAP in TSMGetInputSourceProperty) when pynput reads the keyboard
+    # layout on its own threads while NEX's window is open: Listener._run and Controller() both do.
+    import contextlib
+    import threading
+
+    from pynput._util import darwin as util
+    from pynput.keyboard import _darwin as kb
+
+    reads = []
+
+    @contextlib.contextmanager
+    def tis_read():  # stands in for the real TIS* calls
+        reads.append(threading.current_thread())
+        yield ("kbd-type", b"layout")
+
+    monkeypatch.setattr(util, "keycode_context", tis_read)
+    monkeypatch.setattr(kb, "keycode_context", tis_read)
+    monkeypatch.setattr(keys, "DRY_RUN", False)
+
+    keys.prepare_main_thread()
+
+    got = []
+
+    def pynput_thread():  # what Listener._run and Controller() (via get_unicode_to_keycode_map) do
+        with kb.keycode_context() as ctx:
+            got.append(ctx)
+        with util.keycode_context() as ctx:
+            got.append(ctx)
+
+    t = threading.Thread(target=pynput_thread)
+    t.start()
+    t.join()
+    assert got == [("kbd-type", b"layout")] * 2
+    assert reads == [threading.main_thread()]  # read once, before any pynput thread
+
+
+def test_prepare_main_thread_does_nothing_in_dry_run(monkeypatch):
+    monkeypatch.setattr(keys, "DRY_RUN", True)
+    keys.prepare_main_thread()  # must not import pynput or touch the OS
