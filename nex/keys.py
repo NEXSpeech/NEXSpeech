@@ -62,8 +62,24 @@ def send(action, current=None, jump_mode="number"):
         for _ in range(abs(n - current)):
             kb.tap(key)
     elif kind == "goto":
-        kb.type(str(n))
+        _type_number(kb, n)
         kb.tap(Key.enter)
+
+
+# macOS key codes of the top-row digits (kVK_ANSI_0..9). pynput's character-to-key map keeps the last key
+# that types each character, which for digits is the numeric keypad (key codes 82-92). PowerPoint for
+# Mac's slide show ignores keypad digits, so "slide 3" arrived as a bare Enter: the next slide.
+_MAC_DIGIT_VK = {"0": 29, "1": 18, "2": 19, "3": 20, "4": 21, "5": 23, "6": 22, "7": 26, "8": 28, "9": 25}
+
+
+def _type_number(kb, n):
+    if sys.platform == "darwin":
+        from pynput.keyboard import KeyCode
+
+        for digit in str(n):
+            kb.tap(KeyCode.from_vk(_MAC_DIGIT_VK[digit]))
+    else:
+        kb.type(str(n))
 
 
 # The presenter's own slide keys (keyboard or a clicker, which sends PageDown/PageUp or arrows).

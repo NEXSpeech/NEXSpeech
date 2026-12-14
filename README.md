@@ -96,7 +96,7 @@ python -m nex.try_mic                 # add --device 3 to use mic number 3
 1. Wait for `Loaded in … s` (about 15 s; the first time it also downloads the model).
 2. **Stay quiet** until it says `Listening`. It's measuring the room noise.
 3. Say each of these on its own, with a short pause after each one:
-   - "lanjut", "next", "slide berikutnya" → should show `NEXT slide`
+   - "lanjut", "next", "slide selanjutnya" → should show `NEXT slide`
    - "balik", "previous" → should show `PREVIOUS slide`
    - "slide tiga", "slide 5", "balik ke slide dua", "slide pertama" → should show `GO TO slide …`
    - "slide terakhir" → should show `LAST slide`
@@ -169,12 +169,12 @@ The model has two stages: **ASR → rule-based intent classifier.** Each *finish
 
 | Say | Action |
 |---|---|
-| next, lanjut, lanjutkan, next slide, slide berikutnya, slide selanjutnya, oke lanjut | `next` (→) |
+| next, lanjut, next slide, slide selanjutnya, oke lanjut | `next` (→) |
 | back, balik, previous, previous slide, slide sebelumnya, kembali ke slide sebelumnya | `prev` (←) |
-| slide 2, slide dua, slide ke-5, slide kedua, slide ketiga, slide nomor tiga, slide dua belas, slide three, go to slide seven, balik ke slide 3 | `goto N` (types N, then Enter) |
+| slide 2, slide dua, slide ke-5, slide kedua, slide ketiga, slide nomor tiga, slide dua belas, slide three, go to slide seven, balik ke slide 3 | `goto N` (types N, then Enter; on a Mac with the top-row digit keys, since PowerPoint ignores keypad digits) |
 | slide pertama, first slide, kembali ke slide pertama | `goto 1` |
 | slide terakhir, last slide | go to the last slide (needs "Jumlah slide" filled in) |
-| batal, batalkan, undo, salah slide, slide salah | `undo`: back to the slide before NEX's last move (also the **Batalkan** button) |
+| batal, undo | `undo`: back to the slide before NEX's last move (also the **Batalkan** button) |
 
 Built for real talks, where command words also appear inside explanations:
 1. **The whole utterance must be a command.** The only extra words allowed are fillers (oke, ya, kita, ke, tolong, please, go, to…). "kembali ke topik", "next step" and "di slide dua tadi" do nothing.
@@ -186,8 +186,8 @@ Other rules:
 - **Fuzzy matching** (`difflib`, cutoff 0.8) absorbs small ASR slips: lanjud → lanjut, bali → balik, slaid → slide.
 - **Slide count stays in sync.** NEX follows the presenter's own →/←/PageDown/PageUp/Home/End and number+Enter (keyboard or clicker) and ignores the keys it pressed itself. After a mouse click, or when starting mid-deck, type the slide that is showing in the **Slide** box at the bottom of the page.
 - "slide N" takes priority over next/back. A 1 s cooldown follows each voice action, and jumps past the last slide are rejected.
-- **Undo** walks back through the last 20 slide moves (voice and button), so saying "batal" twice undoes two moves. Shortcuts (layar hitam…) are not undone. Bare "salah" is speech ("salah satu"), so only "salah slide" / "slide salah" count, and "batal" inside a sentence ("acaranya batal karena hujan") does nothing.
-- **Removed after live tests** (Whisper in Indonesian mode misheard them): pausing and resuming by voice ("stop", "berhenti", "mulai"; use the **Jeda** / **Lanjutkan** button), "prev" (heard as "spec", "press"; "previous" still works) and English ordinals ("third slide"). While paused, NEX doesn't transcribe at all. "slide terakhir" still works but is left out of the in-app list, because it needs **Jumlah slide** filled in.
+- **Undo** walks back through the last 20 slide moves (voice and button), so saying "batal" twice undoes two moves. Shortcuts (layar hitam…) are not undone. "batal" inside a sentence ("acaranya batal karena hujan") does nothing.
+- **Removed after live tests** (Whisper in Indonesian mode misheard them): pausing and resuming by voice ("stop", "berhenti", "mulai"; use the **Jeda** / **Lanjutkan** button), "prev" (heard as "spec", "press"; "previous" still works) and English ordinals ("third slide"). While paused, NEX doesn't transcribe at all. "slide terakhir" still works but is left out of the in-app list, because it needs **Jumlah slide** filled in. A second round removed "lanjutkan", "slide berikutnya", "batalkan", "salah slide" and the word "blackout" ("layar hitam" / "black screen" stay), the laser and pen shortcuts, and every app's exit shortcut (Escape ended the slide show).
 - The trade-off is a **brief pause before and after a command**. `tests/test_commands.py` lists 20 explanation phrases that must never move a slide.
 
 **Optional wake word** (setting `wake_word`, off by default). When it is on, an utterance only counts if it **starts** with "NEX" (after fillers such as oke, ya, hei): "NEX lanjut", "NEX slide empat", "NEX layar hitam". The rest is classified with the rules above.

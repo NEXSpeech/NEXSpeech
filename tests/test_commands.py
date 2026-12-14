@@ -5,8 +5,10 @@ from nex.commands import parse
 CASES = {
     # next
     "Next.": ("next", None), "lanjut": ("next", None), "Oke, lanjut!": ("next", None),
-    "next slide": ("next", None), "slide berikutnya": ("next", None), "slide selanjutnya": ("next", None),
-    "lanjut ke slide berikutnya": ("next", None), "kita lanjut": ("next", None), "Next, next.": ("next", None),
+    "next slide": ("next", None), "slide selanjutnya": ("next", None), "lanjut ke slide selanjutnya": ("next", None),
+    "kita lanjut": ("next", None), "Next, next.": ("next", None),
+    # removed after live tests: "lanjutkan", "slide berikutnya" (and on the undo side "batalkan", "salah slide")
+    "lanjutkan": None, "Lanjutkan.": None, "slide berikutnya": None, "lanjut ke slide berikutnya": None,
     # previous
     "Back": ("prev", None), "balik": ("prev", None), "previous slide": ("prev", None),
     "slide sebelumnya": ("prev", None), "kembali ke slide sebelumnya": ("prev", None),
@@ -69,18 +71,13 @@ def test_explanation_phrases_never_move_the_slide(text):
 SHORTCUT_CASES_PPT = {
     "layar hitam": ("shortcut", "blackout"),
     "black screen": ("shortcut", "blackout"),
-    "blackout": ("shortcut", "blackout"),
     "layar putih": ("shortcut", "whiteout"),
     "white screen": ("shortcut", "whiteout"),
     "whiteout": ("shortcut", "whiteout"),
-    "laser": ("shortcut", "laser"),
-    "laser pointer": ("shortcut", "laser"),
-    "pena": ("shortcut", "pen"),
-    "pen": ("shortcut", "pen"),
-    "ink": ("shortcut", "pen"),
-    "keluar presentasi": ("shortcut", "exit"),
-    "exit slideshow": ("shortcut", "exit"),
-    "keluar": ("shortcut", "exit"),
+    # removed after live tests: the word "blackout" (rarely recognised), laser, pen, and exit (Escape
+    # ends the slide show)
+    "blackout": None, "laser": None, "laser pointer": None, "pena": None, "pen": None, "ink": None,
+    "keluar presentasi": None, "exit slideshow": None, "keluar": None,
 }
 
 
@@ -90,7 +87,7 @@ def test_shortcut_parse_powerpoint(text, want):
 
 
 def test_shortcut_disabled():
-    assert parse("laser", profile="powerpoint", disabled_shortcuts=("laser",)) is None
+    assert parse("layar putih", profile="powerpoint", disabled_shortcuts=("whiteout",)) is None
 
 
 def test_shortcut_disabled_blackout():
@@ -109,9 +106,10 @@ def test_canva_has_blackout():
     assert parse("layar hitam", profile="canva") == ("shortcut", "blackout")
 
 
-def test_canva_has_exit():
-    assert parse("keluar", profile="canva") == ("shortcut", "exit")
-    assert parse("exit present", profile="canva") == ("shortcut", "exit")
+@pytest.mark.parametrize("profile", ["canva", "powerpoint", "google_slides"])
+def test_no_profile_has_exit_or_blackout_word(profile):
+    for text in ("keluar", "keluar presentasi", "exit present", "exit slideshow", "exit presentation", "blackout"):
+        assert parse(text, profile=profile) is None
 
 
 def test_google_slides_has_whiteout():
@@ -121,12 +119,7 @@ def test_google_slides_has_whiteout():
 
 def test_google_slides_has_blackout():
     assert parse("layar hitam", profile="google_slides") == ("shortcut", "blackout")
-    assert parse("blackout", profile="google_slides") == ("shortcut", "blackout")
-
-
-def test_google_slides_has_exit():
-    assert parse("keluar presentasi", profile="google_slides") == ("shortcut", "exit")
-    assert parse("exit presentation", profile="google_slides") == ("shortcut", "exit")
+    assert parse("black screen", profile="google_slides") == ("shortcut", "blackout")
 
 
 def test_google_slides_has_no_laser():
@@ -158,10 +151,9 @@ def test_shortcut_phrases_in_speech_do_not_trigger(text):
 # --- Undo ("batal") ----------------------------------------------------------
 
 UNDO_CASES = [
-    "batal", "Batal!", "batalkan", "Batalkan.", "undo", "Undo.", "oke batal", "ya batalkan", "tolong undo",
-    "salah slide", "slide salah", "Salah slide!", "oke salah slide",
+    "batal", "Batal!", "undo", "Undo.", "oke batal", "tolong undo",
     # small ASR slips (fuzzy match)
-    "batall", "batalin", "batalkn",
+    "batall", "batalin",
 ]
 
 # "salah" is everyday speech ("salah satu", quiz answers), and "batal" inside a sentence is speech too
@@ -169,6 +161,8 @@ UNDO_IN_TALK = [
     "salah", "salah satu", "salah satu contohnya", "jawabannya salah", "itu salah", "salah dua",
     "acaranya batal karena hujan", "rapatnya batal", "jangan batal", "batal lanjut", "batal ke slide 3",
     "undo the change", "slide salah satu", "salah lanjut",
+    # removed after live tests
+    "batalkan", "Batalkan.", "ya batalkan", "salah slide", "slide salah", "oke salah slide",
     # real words close to "batal" that must not be fuzzy-matched into it
     "fatal", "natal", "batas", "bantal",
 ]
@@ -185,9 +179,9 @@ def test_undo_words_in_speech_do_nothing(text):
 
 
 def test_undo_does_not_steal_nearby_commands():
-    """Fuzzy matching must keep balik/lanjut(kan) apart from batal/batalkan."""
+    """Fuzzy matching must keep balik/lanjut apart from batal."""
     for text, want in {"balik": ("prev", None), "bali": ("prev", None), "lanjut": ("next", None),
-                       "lanjutkan": ("next", None), "lanjud": ("next", None), "mundur": None}.items():
+                       "lanjud": ("next", None), "mundur": None}.items():
         assert parse(text) == want
 
 
@@ -259,11 +253,10 @@ def test_wake_word_off_is_unchanged():
 
 def test_wake_word_shortcuts():
     assert parse("nex layar hitam", wake_word=True) == ("shortcut", "blackout")
-    assert parse("oke nex keluar presentasi", wake_word=True) == ("shortcut", "exit")
-    assert parse("next laser", wake_word=True) == ("shortcut", "laser")
+    assert parse("next layar putih", wake_word=True) == ("shortcut", "whiteout")
     assert parse("layar hitam", wake_word=True) is None
-    assert parse("laser", wake_word=True) is None
-    assert parse("nex laser", disabled_shortcuts=("laser",), wake_word=True) is None
+    assert parse("nex laser", wake_word=True) is None
+    assert parse("nex layar hitam", disabled_shortcuts=("blackout",), wake_word=True) is None
     assert parse("nex layar putih", profile="canva", wake_word=True) is None
     assert parse("nex layar putih", profile="google_slides", wake_word=True) == ("shortcut", "whiteout")
 
@@ -274,7 +267,7 @@ def test_wake_word_has_no_pause_or_resume():
 
 
 @pytest.mark.parametrize("text,want", [
-    ("nex batal", ("undo", None)), ("NEX, batalkan.", ("undo", None)), ("oke nex salah slide", ("undo", None)),
+    ("nex batal", ("undo", None)), ("NEX, undo.", ("undo", None)), ("oke nex batal", ("undo", None)),
     ("batal", None), ("salah slide", None), ("nex acaranya batal", None),
 ])
 def test_undo_with_wake_word(text, want):

@@ -16,14 +16,14 @@ import re
 
 from .profiles import shortcut_triggers
 
-NEXT = {"next", "lanjut", "lanjutkan"}                        # rarely said mid-explanation
+NEXT = {"next", "lanjut"}                                     # rarely said mid-explanation
 PREV = {"back", "balik", "previous"}  # no "prev": Whisper writes it as "spec" or "press"
-NEXT_WITH_SLIDE = {"berikutnya", "selanjutnya", "maju"}       # common in explanations: need "slide"
+NEXT_WITH_SLIDE = {"selanjutnya", "maju"}                     # common in explanations: need "slide"
 PREV_WITH_SLIDE = {"sebelumnya", "kembali", "mundur"}
 FIRST = {"pertama", "first"}                                  # only with "slide": "slide pertama"
 LAST = {"terakhir", "last"}                                   # only with "slide": "slide terakhir"
-UNDO = {"batal", "batalkan", "undo"}                          # on its own: undo the last slide move
-UNDO_PHRASES = {("salah", "slide"), ("slide", "salah")}       # bare "salah" is speech: "salah satu"
+UNDO = {"batal", "undo"}                                      # on its own: undo the last slide move
+# Removed after live tests, to keep the list short: "lanjutkan", "slide berikutnya", "batalkan", "salah slide".
 NUM = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
        "delapan": 8, "sembilan": 9, "sepuluh": 10, "sebelas": 11,
        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
@@ -42,7 +42,8 @@ COMMAND_WORDS = (NEXT | PREV | NEXT_WITH_SLIDE | PREV_WITH_SLIDE | FIRST | LAST
 VOCAB = sorted(COMMAND_WORDS)  # fuzzy targets; fillers excluded so a random word can't become one
 MAX_WORDS = 4  # after removing fillers; "back to slide 3" -> back slide 3
 FUZZY_CUTOFF = 0.8  # absorbs small ASR slips: "lanjud"->lanjut, "bali"->balik, "slaid"->slide
-NOT_FUZZY = {"fatal", "natal", "batas", "bata", "bantal"}  # real words one slip from "batal": keep as is
+NOT_FUZZY = {"fatal", "natal", "batas", "bata", "bantal",  # real words one slip from "batal": keep as is
+             "lanjutkan"}  # a removed command, one slip from "lanjut"
 
 # Optional wake word: "NEX lanjut". Whisper has no word "NEX", so it writes it as whatever sounds
 # closest. Accepted: "nex" (what the prompt below asks for), "next" (the closest English word, and
@@ -125,8 +126,6 @@ def parse(text, profile="powerpoint", disabled_shortcuts=(), wake_word=False):
             if raw_cleaned in triggers:
                 return ("shortcut", triggers[raw_cleaned])
         return None
-    if tuple(words) in UNDO_PHRASES:  # "salah slide" / "slide salah"
-        return ("undo", None)
     if any(w not in COMMAND_WORDS and not w.isdigit() for w in words):
         # Words not in nav commands — but the normalized phrase might be a shortcut trigger
         cleaned = " ".join(words)
@@ -134,7 +133,7 @@ def parse(text, profile="powerpoint", disabled_shortcuts=(), wake_word=False):
         if cleaned in triggers:
             return ("shortcut", triggers[cleaned])
         return None  # anything else in the utterance means it was speech, not a command
-    if all(w in UNDO for w in words):  # "batal" / "batalkan" / "undo" on its own
+    if all(w in UNDO for w in words):  # "batal" / "undo" on its own
         return ("undo", None)
     if any(w in UNDO for w in words):
         return None  # "batal lanjut", "batal ke slide 3": unclear, do nothing

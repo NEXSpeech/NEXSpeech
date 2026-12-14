@@ -230,8 +230,7 @@ def test_profile_crud():
     # Default profile
     p = c.get("/api/profile").json()
     assert p["profile"] == "powerpoint"
-    assert "blackout" in p["shortcuts"]
-    assert "laser" in p["shortcuts"]
+    assert sorted(p["shortcuts"]) == ["blackout", "whiteout"]  # laser, pen and exit were removed
 
     # Switch to canva
     r = c.put("/api/profile", json={"profile": "canva"}).json()
@@ -341,7 +340,7 @@ def test_voice_undo_goes_back(monkeypatch):
 
 def test_repeated_undo_walks_back(monkeypatch):
     # 1 -> 2 -> 5, then undo -> 2, undo -> 1
-    slide, _, s = voice_session(monkeypatch, ["lanjut", "slide 5", "batal", "batalkan"], slides_total=10)
+    slide, _, s = voice_session(monkeypatch, ["lanjut", "slide 5", "batal", "undo"], slides_total=10)
     assert slide == 1
     assert [e["slide"] for e in s["events"] if e["type"] == "command"] == [2, 5, 2, 1]
 

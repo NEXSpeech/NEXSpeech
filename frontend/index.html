@@ -1762,9 +1762,6 @@ const I18N = {
     "action.resume": "Lanjutkan",
     "sc.blackout": "Layar hitam",
     "sc.whiteout": "Layar putih",
-    "sc.laser": "Laser pointer",
-    "sc.pen": "Pena",
-    "sc.exit": "Keluar presentasi",
     voice: "suara",
     button: "tombol",
     keyboard: "keyboard / clicker",
@@ -1912,9 +1909,6 @@ const I18N = {
     "action.resume": "Resume",
     "sc.blackout": "Black screen",
     "sc.whiteout": "White screen",
-    "sc.laser": "Laser pointer",
-    "sc.pen": "Pen",
-    "sc.exit": "Exit presentation",
     voice: "voice",
     button: "button",
     keyboard: "keyboard / clicker",
@@ -2414,9 +2408,9 @@ async function loadCheatSheet() {
     // 1. Navigation group
     const navGroup = makeGroup(t("groupNav"));
     navGroup.append(
-      cmdRow(t("action.next"), "→", ["next", "lanjut", "lanjutkan", "slide berikutnya", "slide selanjutnya"]),
+      cmdRow(t("action.next"), "→", ["next", "lanjut", "slide selanjutnya"]),
       cmdRow(t("action.prev"), "←", ["back", "balik", "previous", "slide sebelumnya"]),
-      cmdRow(t("action.undo"), "↶", ["batal", "batalkan", "undo", "salah slide"]),
+      cmdRow(t("action.undo"), "↶", ["batal", "undo"]),
       cmdRow(t("cmdGoto"), "N ⏎", ["slide 3", "slide tiga", "slide dua belas", "slide kedua"]),
       cmdRow(t("cmdFirst"), "", ["slide pertama", "first slide"])
     );

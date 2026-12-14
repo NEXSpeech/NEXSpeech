@@ -9,13 +9,7 @@ PROFILES = {
             "blackout": {
                 "label": "Layar hitam",
                 "key": "b",
-                "triggers": ["layar hitam", "black screen", "blackout"],
-                "enabled": True,
-            },
-            "exit": {
-                "label": "Keluar presentasi",
-                "key": "escape",
-                "triggers": ["keluar presentasi", "exit present", "keluar"],
+                "triggers": ["layar hitam", "black screen"],
                 "enabled": True,
             },
         },
@@ -27,31 +21,13 @@ PROFILES = {
             "blackout": {
                 "label": "Layar hitam",
                 "key": "b",
-                "triggers": ["layar hitam", "black screen", "blackout"],
+                "triggers": ["layar hitam", "black screen"],
                 "enabled": True,
             },
             "whiteout": {
                 "label": "Layar putih",
                 "key": "w",
                 "triggers": ["layar putih", "white screen", "whiteout"],
-                "enabled": True,
-            },
-            "laser": {
-                "label": "Laser pointer",
-                "key": "ctrl+l",
-                "triggers": ["laser", "laser pointer"],
-                "enabled": True,
-            },
-            "pen": {
-                "label": "Pena / Ink",
-                "key": "ctrl+p",
-                "triggers": ["pena", "pen", "ink"],
-                "enabled": True,
-            },
-            "exit": {
-                "label": "Keluar slideshow",
-                "key": "escape",
-                "triggers": ["keluar presentasi", "exit slideshow", "keluar"],
                 "enabled": True,
             },
         },
@@ -63,19 +39,13 @@ PROFILES = {
             "blackout": {
                 "label": "Layar hitam",
                 "key": "b",
-                "triggers": ["layar hitam", "black screen", "blackout"],
+                "triggers": ["layar hitam", "black screen"],
                 "enabled": True,
             },
             "whiteout": {
                 "label": "Layar putih",
                 "key": "w",
                 "triggers": ["layar putih", "white screen", "whiteout"],
-                "enabled": True,
-            },
-            "exit": {
-                "label": "Keluar presentasi",
-                "key": "escape",
-                "triggers": ["keluar presentasi", "exit presentation", "keluar"],
                 "enabled": True,
             },
         },

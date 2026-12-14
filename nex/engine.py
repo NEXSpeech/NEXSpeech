@@ -93,7 +93,7 @@ class Engine:
 
     def act(self, action, source, speech_end_t=None, text=None):
         with self._lock:
-            # Shortcut actions (blackout, whiteout, laser, pen, exit)
+            # Shortcut actions (blackout, whiteout)
             if action[0] == "shortcut":
                 shortcut_id = action[1]
                 keys.send_shortcut(shortcut_id, self.profile)

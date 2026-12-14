@@ -113,3 +113,44 @@ def test_keyboard_layout_is_read_once_on_the_main_thread(monkeypatch):
 def test_prepare_main_thread_does_nothing_in_dry_run(monkeypatch):
     monkeypatch.setattr(keys, "DRY_RUN", True)
     keys.prepare_main_thread()  # must not import pynput or touch the OS
+
+
+# --- typing a slide number ---------------------------------------------------------------------
+
+def record_send(monkeypatch, platform, action):
+    """Run keys.send against a fake pynput controller on `platform`; return what it pressed."""
+    pressed = []
+
+    class KeyCode:
+        @staticmethod
+        def from_vk(vk):
+            return ("vk", vk)
+
+    class Kb:
+        def tap(self, key):
+            pressed.append(key)
+
+        def type(self, text):
+            pressed.append(("type", text))
+
+    fake = types.ModuleType("pynput")
+    fake.keyboard = types.SimpleNamespace(Key=types.SimpleNamespace(enter="enter", right="right", left="left"),
+                                          KeyCode=KeyCode)
+    monkeypatch.setitem(sys.modules, "pynput", fake)
+    monkeypatch.setitem(sys.modules, "pynput.keyboard", fake.keyboard)
+    monkeypatch.setattr(keys, "DRY_RUN", False)
+    monkeypatch.setattr(keys, "_kb", Kb())
+    monkeypatch.setattr(keys.sys, "platform", platform)
+    keys.send(action, current=1, jump_mode="number")
+    return pressed
+
+
+def test_mac_types_slide_numbers_with_the_top_row_digits(monkeypatch):
+    # pynput would type "1" with the numeric keypad's 1 (key code 83), which PowerPoint for Mac's slide
+    # show ignores, so "slide 12" became a bare Enter = next slide. Top-row 1 is 18, 2 is 19.
+    assert record_send(monkeypatch, "darwin", ("goto", 12)) == [("vk", 18), ("vk", 19), "enter"]
+    assert record_send(monkeypatch, "darwin", ("goto", 90)) == [("vk", 25), ("vk", 29), "enter"]
+
+
+def test_windows_types_slide_numbers_as_text(monkeypatch):
+    assert record_send(monkeypatch, "win32", ("goto", 7)) == [("type", "7"), "enter"]
