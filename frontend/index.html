@@ -1776,10 +1776,8 @@ const I18N = {
     needTotalBadge: "jumlah slide belum diisi",
     nothingToUndo: "Tidak ada yang bisa dibatalkan.",
     nothingToUndoBadge: "tak ada yang dibatalkan",
-    pausedCtl: 'Dijeda (ucapkan "{cmd}")',
-    resumedCtl: "Mendengarkan lagi",
     noticeCalibrating: "Diam 2 detik untuk kalibrasi.",
-    noticePaused: 'Dijeda. Ucapkan "{cmd}" atau klik Lanjutkan.',
+    noticePaused: "Dijeda. Klik Lanjutkan untuk mendengarkan lagi.",
     noticeListening: "Klik jendela presentasi sekarang.",
     noticeLoading: "Memuat model… (pertama kali ±15 detik)",
     micMissing: 'Mikrofon "{name}" tidak ada, pakai bawaan sistem.',
@@ -1788,7 +1786,6 @@ const I18N = {
     langSaveFailed: "Bahasa gagal disimpan: ",
     groupNav: "Navigasi",
     groupShortcuts: "Pintasan {name}",
-    groupControl: "Kontrol",
     cmdGoto: "Loncat ke slide",
     cmdFirst: "Slide pertama",
     cmdTip: 'Ucapkan perintahnya saja, mis. "tolong ke slide tiga".',
@@ -1929,10 +1926,8 @@ const I18N = {
     needTotalBadge: "slide count not set",
     nothingToUndo: "Nothing to undo.",
     nothingToUndoBadge: "nothing to undo",
-    pausedCtl: 'Paused (say "{cmd}")',
-    resumedCtl: "Listening again",
     noticeCalibrating: "Stay quiet for 2 seconds to calibrate.",
-    noticePaused: 'Paused. Say "{cmd}" or click Resume.',
+    noticePaused: "Paused. Click Resume to listen again.",
     noticeListening: "Click your presentation window now.",
     noticeLoading: "Loading model… (first time ~15 s)",
     micMissing: 'Mic "{name}" not found, using system default.',
@@ -1941,7 +1936,6 @@ const I18N = {
     langSaveFailed: "Couldn't save language: ",
     groupNav: "Navigation",
     groupShortcuts: "{name} shortcuts",
-    groupControl: "Listening",
     cmdGoto: "Go to slide",
     cmdFirst: "First slide",
     cmdTip: 'Say only the command, e.g. "go to slide three".',
@@ -2115,7 +2109,7 @@ function stateNotice(s) {
   if (s === "calibrating") {
     withMic("noticeCalibrating");
   } else if (s === "paused") {
-    notice(() => t("noticePaused", { cmd: wakeText("mulai") }));
+    notice(() => t("noticePaused"));
   } else if (s === "listening") {
     withMic("noticeListening");
   } else if (s === "starting") {
@@ -2301,13 +2295,6 @@ function onEvent(ev) {
       break;
     }
 
-    case "control": {
-      const label = () => ev.action === "pause" ? t("pausedCtl", { cmd: wakeText("mulai") }) : t("resumedCtl");
-      showLastCmd("", label);
-      if (lastFinal) lastFinal.append(badge(label(), "cmd"));
-      break;
-    }
-
     case "profile":
       currentProfile = ev.profile;
       disabledShortcuts = ev.disabled_shortcuts || [];
@@ -2428,11 +2415,10 @@ async function loadCheatSheet() {
     const navGroup = makeGroup(t("groupNav"));
     navGroup.append(
       cmdRow(t("action.next"), "→", ["next", "lanjut", "lanjutkan", "slide berikutnya", "slide selanjutnya"]),
-      cmdRow(t("action.prev"), "←", ["back", "balik", "previous", "prev", "slide sebelumnya"]),
+      cmdRow(t("action.prev"), "←", ["back", "balik", "previous", "slide sebelumnya"]),
       cmdRow(t("action.undo"), "↶", ["batal", "batalkan", "undo", "salah slide"]),
-      cmdRow(t("cmdGoto"), "N ⏎", ["slide 3", "slide tiga", "slide dua belas", "slide kedua", "third slide"]),
-      cmdRow(t("cmdFirst"), "", ["slide pertama", "first slide"]),
-      cmdRow(t("action.last"), "", ["slide terakhir", "last slide"])
+      cmdRow(t("cmdGoto"), "N ⏎", ["slide 3", "slide tiga", "slide dua belas", "slide kedua"]),
+      cmdRow(t("cmdFirst"), "", ["slide pertama", "first slide"])
     );
     list.append(navGroup);
 
@@ -2446,16 +2432,10 @@ async function loadCheatSheet() {
       list.append(scGroup);
     }
 
-    // 3. Control commands
-    const ctrlGroup = makeGroup(t("groupControl"));
-    ctrlGroup.append(
-      cmdRow(t("action.pause"), "", ["stop", "berhenti"]),
-      cmdRow(t("action.resume"), "", ["mulai"])
-    );
     const tip = document.createElement("p");
     tip.className = "cmd-tip";
     tip.textContent = t("cmdTip");
-    list.append(ctrlGroup, tip);
+    list.append(tip);
 
     // Build Drawer shortcuts list
     buildDrawerShortcuts(shortcuts);

@@ -2,7 +2,6 @@
 
 Rule-based intent classifier on top of the ASR output:
   ("next", None) | ("prev", None) | ("goto", n) | ("last", None)   slide actions
-  ("pause", None) | ("resume", None)                                  listening on/off
   ("undo", None)                                                      back to the slide before the last move
   ("shortcut", shortcut_id)                                           app-specific shortcut
   None
@@ -18,13 +17,11 @@ import re
 from .profiles import shortcut_triggers
 
 NEXT = {"next", "lanjut", "lanjutkan"}                        # rarely said mid-explanation
-PREV = {"back", "balik", "previous", "prev"}
+PREV = {"back", "balik", "previous"}  # no "prev": Whisper writes it as "spec" or "press"
 NEXT_WITH_SLIDE = {"berikutnya", "selanjutnya", "maju"}       # common in explanations: need "slide"
 PREV_WITH_SLIDE = {"sebelumnya", "kembali", "mundur"}
 FIRST = {"pertama", "first"}                                  # only with "slide": "slide pertama"
 LAST = {"terakhir", "last"}                                   # only with "slide": "slide terakhir"
-PAUSE = {"stop", "berhenti"}                                  # stop listening for a while
-RESUME = {"mulai"}                                            # listen again
 UNDO = {"batal", "batalkan", "undo"}                          # on its own: undo the last slide move
 UNDO_PHRASES = {("salah", "slide"), ("slide", "salah")}       # bare "salah" is speech: "salah satu"
 NUM = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
@@ -32,18 +29,16 @@ NUM = {"satu": 1, "dua": 2, "tiga": 3, "empat": 4, "lima": 5, "enam": 6, "tujuh"
        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
        "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
        "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20}
-# English ordinals: "third slide", "go to the fifth slide". Indonesian ordinals ("kedua", "ketiga") are
-# "ke" + a number word, so _normalize turns them back into the number word.
-ORDINAL = {"second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
-           "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12}
+# Indonesian ordinals ("kedua", "ketiga") are "ke" + a number word, so _normalize turns them back into the
+# number word. English ordinals ("third slide") were dropped: Whisper in Indonesian mode mishears them.
 # How Whisper in Indonesian mode tends to write an English number said right after "slide"
 # ("slide three" -> "slide tri"). Only applied directly after "slide", so "for" in a sentence stays "for".
 AFTER_SLIDE = {"tri": "three", "tree": "three", "free": "three", "for": "four", "fore": "four",
                "to": "two", "too": "two", "tu": "two", "fife": "five", "sicks": "six"}
 FILLERS = {"oke", "ok", "okay", "ya", "yuk", "ayo", "nah", "tolong", "please", "kita",
            "ke", "go", "to", "the", "number", "nomor"}
-COMMAND_WORDS = (NEXT | PREV | NEXT_WITH_SLIDE | PREV_WITH_SLIDE | FIRST | LAST | PAUSE | RESUME
-                 | UNDO | set(NUM) | set(ORDINAL) | {"slide", "belas"})
+COMMAND_WORDS = (NEXT | PREV | NEXT_WITH_SLIDE | PREV_WITH_SLIDE | FIRST | LAST
+                 | UNDO | set(NUM) | {"slide", "belas"})
 VOCAB = sorted(COMMAND_WORDS)  # fuzzy targets; fillers excluded so a random word can't become one
 MAX_WORDS = 4  # after removing fillers; "back to slide 3" -> back slide 3
 FUZZY_CUTOFF = 0.8  # absorbs small ASR slips: "lanjud"->lanjut, "bali"->balik, "slaid"->slide
@@ -57,7 +52,7 @@ NOT_FUZZY = {"fatal", "natal", "batas", "bata", "bantal"}  # real words one slip
 # wake word is never mistaken for a command word ("nex" would fuzzy-match "next").
 WAKE = {"nex", "next", "neks", "necks", "nexs"}
 WAKE_LEAD = {"oke", "ok", "okay", "ya", "yuk", "ayo", "nah", "tolong", "please", "hei", "hey", "hai", "halo"}
-WAKE_PROMPT = "NEX lanjut, NEX balik, NEX slide tiga, NEX berhenti, NEX mulai"  # spelling hint for Whisper
+WAKE_PROMPT = "NEX lanjut, NEX balik, NEX slide tiga, NEX batal"  # spelling hint for Whisper
 
 # Cache for shortcut trigger lookups per (profile, disabled) combo
 _trigger_cache = {}
@@ -139,12 +134,6 @@ def parse(text, profile="powerpoint", disabled_shortcuts=(), wake_word=False):
         if cleaned in triggers:
             return ("shortcut", triggers[cleaned])
         return None  # anything else in the utterance means it was speech, not a command
-    if len(words) == 1 and words[0] in PAUSE:  # "stop" / "berhenti" on its own
-        return ("pause", None)
-    if len(words) == 1 and words[0] in RESUME:  # "mulai" on its own
-        return ("resume", None)
-    if any(w in PAUSE | RESUME for w in words):
-        return None  # "berhenti di slide 3" etc. is speech, not a command
     if all(w in UNDO for w in words):  # "batal" / "batalkan" / "undo" on its own
         return ("undo", None)
     if any(w in UNDO for w in words):
@@ -154,14 +143,11 @@ def parse(text, profile="powerpoint", disabled_shortcuts=(), wake_word=False):
         n = _number(words[words.index("slide") + 1:])
         if n:  # "slide 0" falls through and is rejected below
             return ("goto", n)
-        ordinal = next((ORDINAL[w] for w in words if w in ORDINAL), None)
-        if ordinal:  # "third slide", "go to the fifth slide"
-            return ("goto", ordinal)
         if any(w in FIRST for w in words):  # "slide pertama", "kembali ke slide pertama"
             return ("goto", 1)
         if any(w in LAST for w in words):  # "slide terakhir": the engine knows how many slides
             return ("last", None)
-    if any(w in FIRST | LAST or w in ORDINAL for w in words):
+    if any(w in FIRST | LAST for w in words):
         return None  # "pertama", "yang terakhir" without "slide" is speech
     if any(_is_num(w) for w in words):
         return None  # a number without "slide N" ("lanjut dua") is ambiguous

@@ -100,7 +100,7 @@ python -m nex.try_mic                 # add --device 3 to use mic number 3
    - "balik", "previous" → should show `PREVIOUS slide`
    - "slide tiga", "slide 5", "balik ke slide dua", "slide pertama" → should show `GO TO slide …`
    - "slide terakhir" → should show `LAST slide`
-   - "stop" → should show `PAUSE listening`, and "mulai" → `RESUME listening`
+   - "stop", "berhenti", "mulai" → should show `none` (pause with the **Jeda** button instead)
 4. Then say normal sentences that contain command words, such as "dan selanjutnya kita bahas fitur" or "kita kembali ke topik". These should show `none`.
 5. Press **Ctrl+C** to stop. It prints the average, best and worst time.
 
@@ -171,12 +171,10 @@ The model has two stages: **ASR → rule-based intent classifier.** Each *finish
 |---|---|
 | next, lanjut, lanjutkan, next slide, slide berikutnya, slide selanjutnya, oke lanjut | `next` (→) |
 | back, balik, previous, previous slide, slide sebelumnya, kembali ke slide sebelumnya | `prev` (←) |
-| slide 2, slide dua, slide ke-5, slide kedua, slide ketiga, slide nomor tiga, slide dua belas, slide three, go to slide seven, third slide, balik ke slide 3 | `goto N` (types N, then Enter) |
+| slide 2, slide dua, slide ke-5, slide kedua, slide ketiga, slide nomor tiga, slide dua belas, slide three, go to slide seven, balik ke slide 3 | `goto N` (types N, then Enter) |
 | slide pertama, first slide, kembali ke slide pertama | `goto 1` |
 | slide terakhir, last slide | go to the last slide (needs "Jumlah slide" filled in) |
 | batal, batalkan, undo, salah slide, slide salah | `undo`: back to the slide before NEX's last move (also the **Batalkan** button) |
-| stop, berhenti (said on its own) | pause listening: nothing is shown, stored or acted on |
-| mulai (while paused) | listen again |
 
 Built for real talks, where command words also appear inside explanations:
 1. **The whole utterance must be a command.** The only extra words allowed are fillers (oke, ya, kita, ke, tolong, please, go, to…). "kembali ke topik", "next step" and "di slide dua tadi" do nothing.
@@ -189,9 +187,10 @@ Other rules:
 - **Slide count stays in sync.** NEX follows the presenter's own →/←/PageDown/PageUp/Home/End and number+Enter (keyboard or clicker) and ignores the keys it pressed itself. After a mouse click, or when starting mid-deck, type the slide that is showing in the **Slide** box at the bottom of the page.
 - "slide N" takes priority over next/back. A 1 s cooldown follows each voice action, and jumps past the last slide are rejected.
 - **Undo** walks back through the last 20 slide moves (voice and button), so saying "batal" twice undoes two moves. Shortcuts (layar hitam…) are not undone. Bare "salah" is speech ("salah satu"), so only "salah slide" / "slide salah" count, and "batal" inside a sentence ("acaranya batal karena hujan") does nothing.
+- **Removed after live tests** (Whisper in Indonesian mode misheard them): pausing and resuming by voice ("stop", "berhenti", "mulai"; use the **Jeda** / **Lanjutkan** button), "prev" (heard as "spec", "press"; "previous" still works) and English ordinals ("third slide"). While paused, NEX doesn't transcribe at all. "slide terakhir" still works but is left out of the in-app list, because it needs **Jumlah slide** filled in.
 - The trade-off is a **brief pause before and after a command**. `tests/test_commands.py` lists 20 explanation phrases that must never move a slide.
 
-**Optional wake word** (setting `wake_word`, off by default). When it is on, an utterance only counts if it **starts** with "NEX" (after fillers such as oke, ya, hei): "NEX lanjut", "NEX slide empat", "NEX layar hitam", "NEX berhenti". The rest is classified with the rules above. While paused, resuming also needs it: "NEX mulai".
+**Optional wake word** (setting `wake_word`, off by default). When it is on, an utterance only counts if it **starts** with "NEX" (after fillers such as oke, ya, hei): "NEX lanjut", "NEX slide empat", "NEX layar hitam". The rest is classified with the rules above.
 - Whisper has no word "NEX", so these spellings count as the wake word: *nex, next, neks, necks, nexs*. *nek* (a real Indonesian/Javanese word), *neck* and *nexus* do not. The wake word is matched before fuzzy matching, so it is never read as a command word.
 - "next" is both a spelling of NEX and a next-slide word. Only the **first** word is the wake word: "next lanjut" and "next next" → next slide, "next slide 4" → slide 4, but "next" or "next slide" alone does nothing.
 - NEX in the middle of a sentence does nothing ("kita lihat nex lanjut").

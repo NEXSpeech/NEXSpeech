@@ -53,7 +53,7 @@ def describe(ev):
     a = parse(ev["text"])
     if a:
         return {"next": "NEXT slide", "prev": "PREVIOUS slide", "last": "LAST slide (needs the slide count)",
-                "pause": "PAUSE listening", "resume": "RESUME listening"}.get(a[0]) or f"GO TO slide {a[1]}"
+                "undo": "UNDO last move", "shortcut": f"SHORTCUT {a[1]}"}.get(a[0]) or f"GO TO slide {a[1]}"
     return "none (normal speech, not a command on its own)"
 
 

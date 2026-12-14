@@ -58,7 +58,8 @@ class Engine:
                     n += 1
                     if n % 2 == 0:
                         self.emit({"type": "level", "rms": rms(block)})
-                    # keep recognizing while paused, so a spoken "mulai" can resume
+                    if self.state == "paused":
+                        continue  # not listening: only the Lanjutkan button resumes
                     for ev in self.rec.feed(block):
                         self._handle(ev)
                     if self.state == "calibrating" and self.rec.calibrated():
@@ -77,29 +78,15 @@ class Engine:
     def _handle(self, ev):
         speech_end_t = ev.pop("speech_end_t", None)
         final = ev["type"] == "final"
+        if self.state == "paused":
+            return  # paused = not listening: show nothing, store nothing, act on nothing
         # finals only (one "next" can't fire twice), and never the tail of a forced 8 s cut
-        # with the wake word on, resuming also needs it: "nex mulai"
         action = (parse(ev["text"], self.profile, self.disabled_shortcuts, wake_word=self.wake_word)
                   if final and not ev.get("after_cut") else None)
-        resumed = False
-        if self.state == "paused":
-            if action != ("resume", None):
-                return  # paused = not listening: show nothing, store nothing, act on nothing
-            self.resume()
-            resumed = True
         self.emit(ev)
         if not final:
             return
         self.db.log_event(self.session_id, ev)
-        if action == ("resume", None) and not resumed:
-            return  # "(kita) mulai" while already listening is just speech
-        if action and action[0] in ("pause", "resume"):
-            if action[0] == "pause":
-                self.pause()
-            control = {"type": "control", "action": action[0], "text": ev["text"], "source": "voice"}
-            self.emit(control)
-            self.db.log_event(self.session_id, control)
-            return
         if action and time.perf_counter() - self.last_voice_action >= COOLDOWN_S:
             self.last_voice_action = time.perf_counter()
             self.act(action, "voice", speech_end_t, ev["text"])

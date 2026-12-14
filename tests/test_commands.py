@@ -19,20 +19,21 @@ CASES = {
     "slide pertama": ("goto", 1), "first slide": ("goto", 1), "kembali ke slide pertama": ("goto", 1),
     "slide terakhir": ("last", None), "last slide": ("last", None), "the last slide": ("last", None),
     "ke slide terakhir": ("last", None),
-    # stop / resume listening (from the progress deck)
-    "stop": ("pause", None), "Stop.": ("pause", None), "berhenti": ("pause", None), "oke berhenti": ("pause", None),
-    "mulai": ("resume", None), "Mulai!": ("resume", None),
-    "kita mulai": ("resume", None),  # harmless: "mulai" only does something while paused
+    # pause / resume by voice were removed (misheard in real talks): only the Jeda button pauses
+    "stop": None, "Stop.": None, "berhenti": None, "oke berhenti": None,
+    "mulai": None, "Mulai!": None, "kita mulai": None,
+    # "prev" was removed (Whisper writes it as "spec", "press"); "previous" stays
+    "prev": None, "previous": ("prev", None),
     # small ASR slips (fuzzy match)
     "lanjud": ("next", None), "bali": ("prev", None), "slaid tiga": ("goto", 3),
     # silence / non-commands
     "slide": None, "": None, "selamat pagi": None, "terima kasih": None, "slide nol": None, "oke": None,
     "dua": None, "lanjut dua": None, "next back": None,
-    # Indonesian ordinals ("slide kedua") and English numbers / ordinals
+    # Indonesian ordinals ("slide kedua") and English numbers; English ordinals were removed
     "slide kedua": ("goto", 2), "slide ketiga": ("goto", 3), "slide keempat": ("goto", 4),
     "slide kedua belas": ("goto", 12), "slide nomor tiga": ("goto", 3), "slide three": ("goto", 3),
     "Slide four.": ("goto", 4), "slide thirteen": ("goto", 13), "slide number five": ("goto", 5),
-    "third slide": ("goto", 3), "go to the fifth slide": ("goto", 5), "the second slide": ("goto", 2),
+    "third slide": None, "go to the fifth slide": None, "the second slide": None,
     # Indonesian-mode Whisper spellings of an English number right after "slide"
     "slide tri": ("goto", 3), "slide tree": ("goto", 3), "slide for": ("goto", 4), "slide to": ("goto", 2),
     # ordinals and those spellings without "slide" are speech
@@ -267,12 +268,8 @@ def test_wake_word_shortcuts():
     assert parse("nex layar putih", profile="google_slides", wake_word=True) == ("shortcut", "whiteout")
 
 
-def test_wake_word_pause_and_resume():
-    assert parse("nex berhenti", wake_word=True) == ("pause", None)
-    assert parse("NEX, stop.", wake_word=True) == ("pause", None)
-    assert parse("nex mulai", wake_word=True) == ("resume", None)
-    assert parse("oke nex mulai", wake_word=True) == ("resume", None)
-    for text in ("berhenti", "stop", "mulai", "Mulai!", "nex berhenti sebentar", "nex mulai dari awal"):
+def test_wake_word_has_no_pause_or_resume():
+    for text in ("nex berhenti", "NEX, stop.", "nex mulai", "oke nex mulai", "berhenti", "stop", "mulai"):
         assert parse(text, wake_word=True) is None
 
 

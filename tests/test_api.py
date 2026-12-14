@@ -131,8 +131,9 @@ class SequenceTranscriber(FakeTranscriber):
         return self.texts.pop(0) if len(self.texts) > 1 else self.texts[0]
 
 
-def voice_session(monkeypatch, texts, slides_total=None):
-    """Speak `texts` one utterance each; return the finished session summary."""
+def voice_session(monkeypatch, texts, slides_total=None, pause_after=False, while_paused=()):
+    """Speak `texts` one utterance each; return the finished session summary. With pause_after, press
+    Jeda once they are handled, then hand the engine `while_paused` as final utterances."""
     monkeypatch.setattr("nex.engine.COOLDOWN_S", 0)
     fake = SequenceTranscriber(texts)
     app.state.transcriber_factory = lambda **kw: fake
@@ -146,6 +147,10 @@ def voice_session(monkeypatch, texts, slides_total=None):
             eng = app.state.engine
             assert wait_for(lambda: not app.state.mic_factory.blocks)  # all audio consumed
             time.sleep(0.2)
+            if pause_after:
+                assert c.post("/api/session/pause").json()["state"] == "paused"
+                for text in while_paused:
+                    eng._handle({"type": "final", "text": text})
             slide, state = eng.slide, eng.state
             summary = c.post("/api/session/stop").json()
         finally:
@@ -153,15 +158,21 @@ def voice_session(monkeypatch, texts, slides_total=None):
     return slide, state, summary
 
 
-def test_voice_stop_and_mulai(monkeypatch):
-    # "stop" pauses; "lanjut" while paused is ignored; "mulai" resumes; then "lanjut" works
+def test_voice_stop_and_mulai_do_nothing(monkeypatch):
+    # pausing by voice was removed: "stop" and "mulai" are speech, so both "lanjut" count
     slide, state, s = voice_session(monkeypatch, ["stop", "lanjut", "mulai", "lanjut"], slides_total=10)
-    assert slide == 2 and state == "listening"
-    assert s["voice_commands"] == 1
-    types = [(e["type"], e["action"]) for e in s["events"] if e["type"] in ("control", "command")]
-    assert types == [("control", "pause"), ("control", "resume"), ("command", "next")]
-    finals = [e["text"] for e in s["events"] if e["type"] == "final"]
-    assert "lanjut" in finals and finals.count("lanjut") == 1  # the paused "lanjut" was not stored
+    assert slide == 3 and state == "listening"
+    assert s["voice_commands"] == 2
+    assert not any(e["type"] == "control" for e in s["events"])
+
+
+def test_voice_ignored_while_paused_by_button(monkeypatch):
+    # paused = not listening: no command acts, nothing is stored, and only the button resumes
+    slide, state, s = voice_session(monkeypatch, ["lanjut"], slides_total=10, pause_after=True,
+                                    while_paused=["lanjut", "batal", "mulai"])
+    assert slide == 2 and state == "paused"
+    assert [e["text"] for e in s["events"] if e["type"] == "final"] == ["lanjut"]
+    assert [e["action"] for e in s["events"] if e["type"] == "command"] == ["next"]
 
 
 def test_voice_first_and_last_slide(monkeypatch):
@@ -343,7 +354,8 @@ def test_undo_with_empty_history_is_rejected(monkeypatch):
 
 
 def test_undo_while_paused_is_ignored(monkeypatch):
-    slide, state, s = voice_session(monkeypatch, ["lanjut", "stop", "batal"], slides_total=10)
+    slide, state, s = voice_session(monkeypatch, ["lanjut"], slides_total=10, pause_after=True,
+                                    while_paused=["batal"])
     assert slide == 2 and state == "paused"
     assert not any(e.get("action") == "undo" for e in s["events"])
 
@@ -450,14 +462,11 @@ def test_wake_word_off_by_default(monkeypatch):
     assert "NEX" not in app.state.transcriber.prompt
 
 
-def test_wake_word_resume_needs_nex(monkeypatch):
-    # "nex stop" pauses; plain "mulai" and "lanjut" are ignored; "nex mulai" resumes; "nex lanjut" works
-    slide, state, s = wake_session(monkeypatch, ["stop", "nex stop", "mulai", "lanjut", "nex mulai", "nex lanjut"])
+def test_wake_word_has_no_voice_pause(monkeypatch):
+    # "nex stop" and "nex mulai" no longer pause or resume; "nex lanjut" still works
+    slide, state, s = wake_session(monkeypatch, ["nex stop", "lanjut", "nex mulai", "nex lanjut"])
     assert slide == 2 and state == "listening"
-    types = [(e["type"], e["action"]) for e in s["events"] if e["type"] in ("control", "command")]
-    assert types == [("control", "pause"), ("control", "resume"), ("command", "next")]
-    finals = [e["text"] for e in s["events"] if e["type"] == "final"]
-    assert "mulai" not in finals and "lanjut" not in finals  # paused: not stored
+    assert not any(e["type"] == "control" for e in s["events"])
 
 
 # --- saved microphone (device_name) ----------------------------------------------
