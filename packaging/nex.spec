@@ -40,8 +40,10 @@ if IS_WIN:
 
 # Not used at run time. av: nex.desktop installs a stub (the app passes numpy audio to faster-whisper).
 # onnxruntime: only faster-whisper's VAD filter needs it, and NEX doesn't use the VAD filter.
+# hf_xet (~9 MB): huggingface_hub's faster download path. The bundle carries no hf_xet package metadata, so
+# huggingface_hub already treats it as missing and downloads larger models over plain HTTP.
 excludes = ["onnxruntime", "sympy", "mpmath", "av", "pytest", "PyObjCTest", "pip", "setuptools", "pygments",
-            "tkinter", "jiwer", "rapidfuzz"]
+            "tkinter", "jiwer", "rapidfuzz", "hf_xet"]
 
 a = Analysis(
     [str(PKG / "nex_main.py")],
